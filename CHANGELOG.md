@@ -2,14 +2,14 @@
 
 Versions follow [Semantic Versioning](https://semver.org/); dates are AEST/AEDT.
 
-## [Unreleased] (0.1.0-dev.7)
+## [Unreleased] (0.1.0-dev.8)
 _Pre-releases (patch only, never a ROM): `v0.1.0-dev` (2026-11-24) is this list as it stood at commit
 `a749e31`; `v0.1.0-dev.2` (2026-11-25) adds the fixes from Jake's first playtest and the illustrated
 pictures; `v0.1.0-dev.3` (2026-11-25) adds the easier-not-certain rules and the diagonal arrow;
 `v0.1.0-dev.4` (2026-11-26) adds the fixes from the QA play-through; `v0.1.0-dev.5` (2026-11-26)
 adds the last fixes that don't change difficulty; `v0.1.0-dev.6` (2026-11-26) adds gentler type
 matchups on Little Trainer; `v0.1.0-dev.7` (2026-11-26) gives Junior Trainer the Little Trainer
-menus._
+menus; `v0.1.0-dev.8` (2026-12-04) makes Junior and Little harder and lets balls break on Junior._
 ### Changed
 - **Junior Trainer is harder (patches 0049-0051):** 110% damage dealt and 90% taken (was 120% / 80%),
   opponents' critical hits on, experience x1.25 (was x1.5), benched Pokémon x0.63 (was x0.75), catch

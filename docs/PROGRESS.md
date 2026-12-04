@@ -12,7 +12,8 @@ chance to use a ball in junior", "Just say the ball broke and how many balls you
 - **Little:** 130% / 65% damage, bench experience ×0.63, catch odds ×4.
 - Two rounds of Junior were tried: 100%/100% damage, bosses of six and a smaller bench share proved too hard for a
   random-choices player, so 0051 eased it (Jake agreed).
-- **Results, ROM and what is not tested:** `docs/TESTING.md`. **Not published.**
+- **Results, ROM and what is not tested:** `docs/TESTING.md`. PR #13. Jake: "yes" to merging and
+  publishing: version 0.1.0-dev.8.
 - **Next:** Jake's decision on a release; a thoughtful-play test of Junior and Junior's puzzles; decisions D-01 to
   D-07, S-02 and QA-09 are still waiting.
 
