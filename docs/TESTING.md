@@ -37,13 +37,13 @@ ROM SHA-1 `f70cf14504a9ebc469cc351342aa137a16646007`. Headless mGBA 0.10.5 only.
   (whole game on Little Trainer by arrow and A included).
 - **New, emulator (automated):** `emu_modes.py`: Junior damage (110%/90%, gentler types), opponents'
   critical hits, experience, team sizes, balls that break, the message and the number left, CATCH
-  hidden with none left and a new ball next battle; Little has none of these. The damage, critical hit,
-  experience and team tests **fail on dev.7**; the ball tests were written with the feature.
+  hidden with none left and a new ball next battle; Little has none of these. Seven of the
+  ten **fail on dev.7**; the boss-team test and the two Little checks pass there too.
 - **Whole game by random choices** (`qa_journey.py --play random`: any shown battle button except RUN),
   Junior numbers on a test-only copy with the puzzles and the Sevii Islands trip off:
   all three starters got eight badges; none finished (Route 22 rival for Bulbasaur, Elite Four for the
   others), stopping after an hour with nothing new. Before patch 0051 (100%/100% damage, bosses of
-  six, bench share 25%) they got 8, 4 and 1 badges.
+  six, bench share 25%) they got 8 (Squirtle), 4 (Bulbasaur) and 1 (Charmander) badges.
 - **Whole game by A alone:** Little finished with all three starters (0, 0 and 3 battles lost), on the
   build before 0051, whose Little numbers are the same. With the numbers before 0051 and A alone, Junior (puzzle-free)
   finished with Charmander only.
