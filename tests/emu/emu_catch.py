@@ -1,8 +1,7 @@
 """Catching on Little Trainer: easier than Junior, but no longer a certainty.
 
-Jake's rule (2026-11-25): Classic is the original game, Junior is two and a half times easier,
-and Little Trainer is twice as easy as Junior. So a ball on Little Trainer has five times the
-original odds, and the original shape is kept: common Pokemon are caught almost every time, rare
+Jake's rule (2026-11-25, made a little harder 2026-12-04): Classic is the original game, Junior has
+twice its odds and Little Trainer four times (five times until then), and the original shape is kept: common Pokemon are caught almost every time, rare
 ones break free more often than not, and weakening one first helps. A miss costs nothing: the
 free ball is never used up and the Pokemon stays to be tried again.
 """
@@ -64,11 +63,12 @@ class Catching(unittest.TestCase):
         g.load_state(self.state)
         g.set_battle_hp(1, 1)                       # set-up: nearly beaten
         weakened = sum(self.throws_from_the_same_moment(20))
-        # Worked out from the game's own sum: 34% at full health, all but certain when nearly
-        # beaten. The limits for the healthy one are about four standard deviations either side.
+        # Worked out from the game's own sum: about 24% at full health and 67% when nearly beaten.
+        # The limits are wide: about 2.5 or more standard deviations either side.
         self.assertGreaterEqual(healthy, 3, f"{healthy} of {THROWS} caught a healthy Onix: Little Trainer should be far kinder than the original 6%")
         self.assertLessEqual(healthy, 26, f"{healthy} of {THROWS} caught a healthy Onix: it should usually break free")
-        self.assertGreaterEqual(weakened, 19, f"{weakened} of 20 caught a nearly beaten Onix: weakening it first should all but settle it")
+        self.assertGreaterEqual(weakened, 8, f"{weakened} of 20 caught a nearly beaten Onix")
+        self.assertGreater(weakened / 20, healthy / THROWS, "weakening it first helps")
 
     def test_a_miss_costs_nothing_and_the_next_ball_can_still_catch(self):
         g = self.g

@@ -117,23 +117,27 @@ class Milestone1(BattleTestCase):
         self.assertTrue(g.wait_action_menu())
         g.set_battle_hp(1, TOUGH)
         checked_taken = False
+        for battler in (0, 1):                        # set-up: hits big enough that the scaled and
+            g.w16(g.sym("gBattleMons") + 0x58 * battler + 2, 60)    # original ranges cannot touch
         for _ in range(6):
+            g.set_battle_hp(0, TOUGH)
+            g.set_battle_hp(1, TOUGH)
             me, foe = self.battler_stats(0), self.battler_stats(1)
             g.attack()
             self.assertTrue(g.wait_action_menu())
             dealt = foe["hp"] - self.battler_stats(1)["hp"]
             taken = me["hp"] - self.battler_stats(0)["hp"]
 
-            allowed = (damage_rolls(me["level"], me["attack"], foe["defense"], 40, 150)
-                       | damage_rolls(me["level"], me["attack"], foe["defense"], 40, 150, crit=True))
+            allowed = (damage_rolls(me["level"], me["attack"], foe["defense"], 40, 130)
+                       | damage_rolls(me["level"], me["attack"], foe["defense"], 40, 130, crit=True))
             original = damage_rolls(me["level"], me["attack"], foe["defense"], 40, 100)
             self.assertIn(dealt, allowed)
             self.assertGreater(min(allowed), max(original), "boosted damage is above anything the original allows")
 
             if taken:   # the opponent used Tackle (35 power, same-type bonus for Pidgey and Rattata)
-                allowed = damage_rolls(foe["level"], foe["attack"], me["defense"], 35, 50, stab=True)
+                allowed = damage_rolls(foe["level"], foe["attack"], me["defense"], 35, 65, stab=True)
                 original = damage_rolls(foe["level"], foe["attack"], me["defense"], 35, 100, stab=True)
-                self.assertIn(taken, allowed, "scaled to 50%, and never a critical hit")
+                self.assertIn(taken, allowed, "scaled to 65%, and never a critical hit")
                 self.assertLess(max(allowed), min(original), "set-up: scaled and original ranges do not overlap")
                 checked_taken = True
                 break
@@ -158,8 +162,8 @@ class Milestone1(BattleTestCase):
         yield_ = {16: 55, 19: 57}[enemy["species"]]  # Pidgey, Rattata base experience
         base = yield_ * enemy["level"] // 7
         self.assertEqual(lead_after - lead_before, base * 250 // 100, "battler gets x2.5")
-        self.assertEqual(bench_after - bench_before, max(1, base * 50 // 100) * 250 // 100,
-                         "benched Pokemon gets half of that, also boosted")
+        self.assertEqual(bench_after - bench_before, max(1, base * 25 // 100) * 250 // 100,
+                         "benched Pokemon gets a quarter of that, also boosted")
 
     # --- move learning --------------------------------------------------------------------
     def level_up_with_moves(self, moves, to_level):

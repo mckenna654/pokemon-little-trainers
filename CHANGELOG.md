@@ -2,15 +2,23 @@
 
 Versions follow [Semantic Versioning](https://semver.org/); dates are AEST/AEDT.
 
-## [Unreleased] (0.1.0-dev.7)
+## [Unreleased] (0.1.0-dev.8)
 _Pre-releases (patch only, never a ROM): `v0.1.0-dev` (2026-11-24) is this list as it stood at commit
 `a749e31`; `v0.1.0-dev.2` (2026-11-25) adds the fixes from Jake's first playtest and the illustrated
 pictures; `v0.1.0-dev.3` (2026-11-25) adds the easier-not-certain rules and the diagonal arrow;
 `v0.1.0-dev.4` (2026-11-26) adds the fixes from the QA play-through; `v0.1.0-dev.5` (2026-11-26)
 adds the last fixes that don't change difficulty; `v0.1.0-dev.6` (2026-11-26) adds gentler type
 matchups on Little Trainer; `v0.1.0-dev.7` (2026-11-26) gives Junior Trainer the Little Trainer
-menus._
+menus; `v0.1.0-dev.8` (2026-12-04) makes Junior and Little harder and lets balls break on Junior._
 ### Changed
+- **Junior Trainer is harder (patches 0049-0051):** 110% damage dealt and 90% taken (was 120% / 80%),
+  opponents' critical hits on, experience x1.25 (was x1.5), benched Pokémon x0.63 (was x0.75), catch
+  odds x2 (was x2.5), ordinary trainers bring up to four (was three). Type matchups are now softened
+  as on Little Trainer.
+- **Poké Balls can break on Junior:** a ball that misses is used up one time in four. The game says so
+  and how many are left; with none left CATCH is hidden until the next battle, which starts with one.
+- **Little Trainer is a little harder:** 130% damage dealt and 65% taken (was 150% / 50%), benched
+  Pokémon x0.63 (was x1.25), catch odds x4 (was x5).
 - **Junior Trainer has Little Trainer's menus (patch 0048):** the picture battle buttons (ATTACK /
   SPECIAL / CATCH or CHANGE / RUN), no typing or nickname questions, and automatic move learning.
   Junior now differs from Little Trainer only in its numbers (PP, accuracy, damage, catching, team

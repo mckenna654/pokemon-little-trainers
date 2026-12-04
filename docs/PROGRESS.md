@@ -1,6 +1,21 @@
 # Progress and handoff
 
-_Last updated: 2026-11-26 (session 11: Junior Trainer uses Little Trainer's menus, patch 0048)_
+_Last updated: 2026-12-04 (session 12: harder Junior and Little, breakable balls, patches 0049–0051)_
+
+## Session 12 — harder Junior and Little (patches 0049–0051)
+
+Jake: Junior is too easy in play; then, for both modes, "make a little bit harder for both modes, make it so theres a
+chance to use a ball in junior", "Just say the ball broke and how many balls you have left".
+- **Junior:** 110% damage dealt, 90% taken, opponents' critical hits on, gentler type matchups on, experience
+  ×1.25 (bench ×0.63), catch odds ×2, ordinary trainers up to four; bosses stay at five. A ball that misses
+  breaks one time in four (25% was the agent's choice; Jake asked only for "a chance").
+- **Little:** 130% / 65% damage, bench experience ×0.63, catch odds ×4.
+- Two rounds of Junior were tried: 100%/100% damage, bosses of six and a smaller bench share proved too hard for a
+  random-choices player, so 0051 eased it (Jake agreed).
+- **Results, ROM and what is not tested:** `docs/TESTING.md`. PR #13. Jake: "yes" to merging and
+  publishing: version 0.1.0-dev.8.
+- **Next:** Jake's decision on a release; a thoughtful-play test of Junior and Junior's puzzles; decisions D-01 to
+  D-07, S-02 and QA-09 are still waiting.
 
 ## Session 11 — Junior Trainer uses Little Trainer's menus (patch 0048)
 

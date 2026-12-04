@@ -85,8 +85,9 @@ link, Battle Tower, Trainer Tower and e-Reader battles, so those are never alter
 | Patch | Change | Engine hook (file → function) | Rule field |
 | --- | --- | --- | --- |
 | 0001 | Rules module, presets, move scoring | new `src/little_trainers.c`, `include/little_trainers.h`, `ld_script.ld` | — |
-| 0002, 0035 | Easier catching: the original odds times a factor (Little 5, Junior 2.5), never a certainty | `battle_script_commands.c` → `Cmd_handleballthrow` (after the odds are computed; trainer, ghost and tutorial branches untouched) | `catchRatePercent` |
+| 0002, 0035, 0049, 0050 | Easier catching: the original odds times a factor (Little 4, Junior 2), never a certainty | `battle_script_commands.c` → `Cmd_handleballthrow` (after the odds are computed; trainer, ghost and tutorial branches untouched) | `catchRatePercent` |
 | 0002 | Free Poké Balls | `battle_main.c` → `CB2_InitBattle` calls `LT_OnBattleStart()` (adds one ball if the bag has none, wild battles only); `item_use.c` → `BattleUseFunc_PokeBallEtc` does not remove the ball | `freeBalls` |
+| 0050 | Junior: a ball that misses can break, with a message and the number left; no CATCH with none left | `battle_script_commands.c` → `Cmd_handleballthrow` via `LT_MaybeUseUpBall()`; `battle_scripts_2.s` → `BattleScript_LtBallBroke…`; `little_trainers_battle_ui.c` → `sCanCatch` | `ballUsePercent` |
 | 0002 | Heal after battle | `battle_main.c` → `ReturnFromBattleToOverworld` (runs after experience, evolution and catching) | `healAfterBattle` |
 | 0002 | Boosted and party-wide experience | `battle_script_commands.c` → `Cmd_getexp` cases 1–2 (bench share reuses the Exp. Share path; bench message suppressed) | `expPercent`, `benchExpPercent` |
 | 0002 | No PP use | `battle_script_commands.c` → `Cmd_ppreduce` | `infinitePP` |

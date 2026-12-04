@@ -28,12 +28,14 @@ and earn badges with very little adult help.
 ## Difficulty presets
 | | Little Trainer (3–4, default) | Junior Trainer (5–6) | Classic Trainer (7+) |
 | --- | --- | --- | --- |
-| Catching | 5× the original odds, no balls needed, a miss costs nothing | 2.5× the original odds | Original |
-| Damage dealt / taken | 150% / 50% | 120% / 80% | Original |
-| Type matchups | Resisted hits by the player do ¾ (not ½); super-effective hits on the player do 1.5× (not 2×); mixed matchups unchanged | Original | Original |
+| Catching | 4× the original odds, balls never run out, a miss costs nothing | 2× the original odds; every wild battle starts with at least one ball; a ball that misses breaks one time in four (the game says so and how many are left; with none left CATCH is hidden until the next battle) | Original |
+| Damage dealt / taken | 130% / 65% | 110% / 90% | Original |
+| Critical hits by opponents | Never | Original | Original |
+| Type matchups | Resisted hits by the player do ¾ (not ½); super-effective hits on the player do 1.5× (not 2×); mixed matchups unchanged | The same as Little Trainer | Original |
 | Rival, Elite Four, Champion bring | At most 3 Pokémon | At most 5 | Original teams |
+| Ordinary trainers bring | At most 2 | At most 4 | Original teams |
 | Healing | Automatic after every battle | Automatic | Pokémon Centres |
-| Experience | ×2.5, whole party | ×1.5, whole party | Original |
+| Experience | ×2.5 (each benched Pokémon ×0.63) | ×1.25 (each benched Pokémon ×0.63) | Original |
 | Battle menu | Picture buttons (ATTACK / SPECIAL / CATCH or CHANGE / RUN) | Picture buttons | Original |
 | Attacks | 2 chosen for you, no PP, never miss | 2 chosen for you, PP used, can miss | Original |
 | Losing | No penalty, friendly message | No money loss | Original |
@@ -45,11 +47,13 @@ and earn badges with very little adult help.
 | Written instructions at the start | Skipped | Skipped | Original |
 | Sevii Islands side trip | Not offered | Offered | Original |
 | Badge confetti | On | On | Off |
-**The ladder (Jake, 2026-11-25):** Classic is the original game, Junior is 2.5 times easier, and
-Little Trainer is twice as easy as Junior. Nothing on Little Trainer is a certainty that was a
+**The ladder (Jake, 2026-11-25, reset 2026-12-04):** Classic is the original game. Junior was too easy
+in play, so it now has close to the original's damage (110% dealt, 90% taken), the original's critical
+hits and boss teams of up to five, and keeps the kindness around battles (full healing, no status conditions, a free ball each battle, no money lost, sure
+escapes) and the gentler type matchups. Little Trainer is clearly easier: 130% dealt and 65% taken,
+twice the experience for battlers, boss teams of three and twice the catch odds. Nothing on Little Trainer is a certainty that was a
 matter of odds in the original: common Pokémon are caught almost every time, rare ones usually
-break free, and weakening one first helps. Experience is the one number left where Jake set it
-(×2.5; twice Junior would be ×3).
+break free, and weakening one first helps.
 
 **Menus are the same on Little and Junior (Jake, 2026-11-26):** "junior is just more easier from a
 numbers standpoint instead of menus". Junior has the picture battle menu, the Start menu pictures,
