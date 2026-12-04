@@ -13,7 +13,9 @@ chance to use a ball in junior", "Just say the ball broke and how many balls you
 - Two rounds of Junior were tried: 100%/100% damage, bosses of six and a smaller bench share proved too hard for a
   random-choices player, so 0051 eased it (Jake agreed).
 - **Results, ROM and what is not tested:** `docs/TESTING.md`. PR #13. Jake: "yes" to merging and
-  publishing: version 0.1.0-dev.8.
+  publishing: version 0.1.0-dev.8. CI green; PR #13 merged, `main` = `develop` at `9c0bb73`.
+  **v0.1.0-dev.8 published** (pre-release, patch and checksum only), patched ROM SHA-1
+  `f70cf14504a9ebc469cc351342aa137a16646007`.
 - **Next:** Jake's decision on a release; a thoughtful-play test of Junior and Junior's puzzles; decisions D-01 to
   D-07, S-02 and QA-09 are still waiting.
 
