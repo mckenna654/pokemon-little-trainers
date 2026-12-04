@@ -1,0 +1,55 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: mckenna654 <mckenna654@gmail.com>
+Date: Fri, 4 Dec 2026 14:49:41 +1100
+Subject: feat: Junior a little gentler (110%/90% damage, bosses of five, bench
+ share 50%)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+diff --git a/src/little_trainers.c b/src/little_trainers.c
+index 2e3d2076d..87b77ccc5 100644
+--- a/src/little_trainers.c
++++ b/src/little_trainers.c
+@@ -43,7 +43,7 @@ static const struct LtRules sRules[LT_DIFFICULTY_COUNT] =
+         .playerNeverMisses = TRUE,
+         .enemyNoCrits = TRUE,
+         .playerDamagePercent = 130,
+-        .enemyDamagePercent = 65,         // with 130% dealt: twice the edge of the original and of Junior
++        .enemyDamagePercent = 65,         // with 130% dealt: twice the edge of the original
+         .gentleTypes = TRUE,              // a weak starter matchup is never a wall
+         .playerStatusShield = TRUE,
+         .versionExclusivePercent = 35,
+@@ -60,7 +60,7 @@ static const struct LtRules sRules[LT_DIFFICULTY_COUNT] =
+         .noSideTrips = TRUE,
+         .trainerPartyCap = 2,
+         .leaderPartyCap = 2,
+-        .bossPartyCap = 3,                // half of Junior's six
++        .bossPartyCap = 3,                // half of Junior's five, rounded up
+         .autoLearnMoves = TRUE,
+         .tradeEvoLevel = 36,
+         .friendshipEvoThreshold = 150,
+@@ -81,12 +81,12 @@ static const struct LtRules sRules[LT_DIFFICULTY_COUNT] =
+         .autoRespawn = TRUE,
+         .autoSave = TRUE,
+         .expPercent = 125,
+-        .benchExpPercent = 25,
++        .benchExpPercent = 50,
+         .infinitePP = FALSE,
+         .playerNeverMisses = FALSE,
+         .enemyNoCrits = FALSE,
+-        .playerDamagePercent = 100,       // damage both ways as in the original game
+-        .enemyDamagePercent = 100,
++        .playerDamagePercent = 110,
++        .enemyDamagePercent = 90,
+         .gentleTypes = TRUE,              // without it Charmander could not beat Misty
+         .playerStatusShield = TRUE,
+         .versionExclusivePercent = 35,
+@@ -103,7 +103,7 @@ static const struct LtRules sRules[LT_DIFFICULTY_COUNT] =
+         .noSideTrips = FALSE,
+         .trainerPartyCap = 4,
+         .leaderPartyCap = 3,
+-        .bossPartyCap = 6,
++        .bossPartyCap = 5,
+         .autoLearnMoves = TRUE,
+         .tradeEvoLevel = 36,
+         .friendshipEvoThreshold = 150,

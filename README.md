@@ -50,8 +50,30 @@ New games start in **Little Trainer** mode. Change the setting in **OPTION → M
 | Mode | Intended audience | Experience |
 | --- | --- | --- |
 | **Little Trainer** | Ages **3–4**, with adult support as needed | The most assistance: illustrated battle buttons, one or two selected attacks, easier catching, reduced incoming damage and simplified puzzles. |
-| **Junior Trainer** | Ages **5–6**, or players ready for a bigger challenge | The same illustrated battle buttons and menus as Little Trainer, with tougher numbers: attacks use PP and can miss, opponents hit harder, catching is less generous and teams are larger. Original puzzles remain. |
+| **Junior Trainer** | Ages **5–6**, or players ready for a bigger challenge | The same illustrated battle buttons and menus as Little Trainer, with tougher numbers: damage close to the original game, attacks that use PP and can miss, opponents that can land critical hits, less generous catching and bigger teams. Original puzzles remain. |
 | **Classic Trainer** | Older children and adults who prefer the original challenge | Original-style battle and progression rules, with shared presentation changes. Navigation assistance and automatic healing are disabled. |
+
+How the numbers compare (100% is the original game):
+
+| | Little | Junior | Classic |
+| --- | :---: | :---: | :---: |
+| Damage dealt by the player | 130% | 110% | 100% |
+| Damage taken by the player | 65% | 90% | 100% |
+| Critical hits by opponents | Never | Yes | Yes |
+| Type matchups against the player | Softened | Softened | Original |
+| Catch odds | 400% | 200% | 100% |
+| Poké Balls | Never run out | A ball that misses breaks one time in four | Used up when thrown |
+| Experience: Pokémon that battled | 250% | 125% | 100% |
+| Experience: each benched Pokémon | 63% | 63% | Exp. Share only |
+| Most Pokémon: ordinary trainers | 2 | 4 | Original |
+| Most Pokémon: gym leaders | 2, rising to 4 | 3, rising to 5 | Original |
+| Most Pokémon: rival, Elite Four, Champion | 3 | 5 | Original |
+| Full healing after battles | Yes | Yes | No |
+| Status problems from opponents | Never | Never | Yes |
+| Money lost on defeat | No | No | Yes |
+
+On Junior, the game says when a ball breaks and how many are left. With none left, CATCH is hidden
+until the next wild battle, which always starts with at least one ball.
 
 Modes can be changed during a play-through. Changes adjust the assistance available; they do
 not undo story progress or restore puzzles already completed or opened.
@@ -65,10 +87,10 @@ Little Trainer mode includes:
 
 - **Simpler battles:** illustrated action buttons, a recommended attack marker and fewer
   decisions each turn. Player attacks do not use up PP or miss through normal accuracy checks.
-- **Gentler type matchups:** an attack the opponent resists still does three-quarters damage
-  (not half), and attacks that are strong against your Pokémon do 1.5 times (not double). This
+- **Gentler type matchups:** (Junior too) an attack the opponent resists still does three-quarters
+  damage (not half), and attacks that are strong against your Pokémon do 1.5 times (not double). This
   is the same for every Pokémon, so no starter gets stuck against a gym leader.
-- **Easier catching:** five times the original catch odds, with free Poké Balls. Catching can
+- **Easier catching:** four times the original catch odds, with free Poké Balls. Catching can
   still fail, particularly for rare and legendary Pokémon; weakening them improves the odds.
 - **Gentler recovery:** automatic healing after battles, no money lost on defeat and a return
   to the last town visited.
@@ -80,8 +102,8 @@ Little Trainer mode includes:
   field moves without teaching HMs once their requirements are met.
 - **Simplified obstacles:** selected gym and story puzzles are opened or bypassed.
 
-Junior Trainer uses the same menus, pictures and battle buttons as Little Trainer; only the
-numbers are harder, and the original puzzles and the Sevii Islands trip return.
+Junior Trainer uses the same menus, pictures and battle buttons as Little Trainer. Its numbers are
+harder, Poké Balls can break, and the original puzzles and the Sevii Islands trip return.
 The [changelog](CHANGELOG.md) documents the full set of changes.
 
 ## Getting started

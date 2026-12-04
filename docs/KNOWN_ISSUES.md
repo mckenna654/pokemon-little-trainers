@@ -10,13 +10,17 @@ steps; the items below are its confirmed bugs and main points._
   question now shows the tick and cross.
 - **Some rarer Yes/No boxes are still words only:** the Day Care, the Move Relearner, trade
   evolutions and the new-game "delete the save?" screen draw their own boxes.
-- **Pacing depends on the starter:** with Bulbasaur the Champion won twice and the Elite Four had
-  to be beaten three times; Erika and Blaine took 13 and 15 turns.
+- **Pacing depends on the starter:** on 2026-12-04 a player pressing A alone on Little lost 0
+  (Charmander), 0 (Squirtle) and 3 (Bulbasaur) battles in the whole game.
+- **Junior has hard spots:** on a puzzle-free copy a player making random choices got all eight badges
+  with every starter but stopped at the Route 22 rival (Bulbasaur) or the Elite Four; Charmander
+  lost nine times to Misty first. Whether thoughtful play wins has not been tested, and Junior's
+  puzzles were not (see below).
 - **After the Hall of Fame there is nothing for the arrow to point at**, and the post-game
   (Sevii Islands, Cerulean Cave, National Pokédex) cannot be reached on Little Trainer.
-- **Rare Pokémon are now hard to catch on Little Trainer.** Five times the original odds is still
-  small for the rarest: a healthy Snorlax about one ball in six, a healthy legendary bird or Mewtwo
-  about two in a hundred (about four in a hundred when nearly beaten). Balls are free, so a child
+- **Rare Pokémon are now hard to catch on Little Trainer.** Four times the original odds is still
+  small for the rarest: roughly one healthy Snorlax in eight and one or two healthy legendary birds in
+  a hundred, calculated and not measured. Balls are free, so a child
   can keep pressing CATCH, but each miss gives the wild Pokémon a turn, and a non-reader will not
   know that weakening it first helps. None of these are needed to finish the game. A floor (say,
   never worse than one in three) would be a one-line rule if Jake wants it.
@@ -27,9 +31,8 @@ steps; the items below are its confirmed bugs and main points._
   goal is off to one side. The four straight arrows and the up-and-right family have been seen on
   screen; not every diagonal has been looked at in every kind of place (caves, water, indoors).
 - **Confetti can cover the arrow** for a moment while it falls after a badge.
-- **Battles on Little Trainer are easier again** (50% damage taken, three-Pokémon bosses). With an
-  A-masher winning the whole game before this change, it may now be too easy for an older child:
-  Junior is the step up.
+- **Battles on Little Trainer** (130% dealt, 65% taken, three-Pokémon bosses): an A-masher still wins
+  the whole game.
 - **Start menu pictures are only 14 pixels.** The illustrated bag, save disk and cog are
   recognisable but coarse; the larger versions in `assets/generated/v1/menu-32/` need a bigger
   menu (a code change) before they can be used. The Pokédex and trainer card pictures have not
@@ -63,7 +66,7 @@ steps; the items below are its confirmed bugs and main points._
   Junior presets.
 - **No bag or switching in wild battles** on the Little and Junior presets (by design; healing is
   automatic after each battle). On Junior this also means no potions during a battle, and Junior's
-  opponents hit harder; it has not been played through the whole game on Junior yet. If party and
+  opponents hit harder; it has been played through on a puzzle-free copy by test players only. If party and
   PC storage are both full, CATCH only plays an error sound.
 - **Status protection is shown as SAFEGUARD:** when an opponent tries a status move the game says
   the party is protected by Safeguard. Opponents' AI therefore avoids status moves.

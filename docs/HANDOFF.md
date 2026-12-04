@@ -1,5 +1,8 @@
 # Handoff
 
+2026-12-04: Junior and Little Trainer are harder and Poké Balls can break on Junior (patches
+0049–0051). Not published; waiting for Jake. See the latest entry in `docs/PROGRESS.md`.
+
 2026-11-26: Junior Trainer now uses Little Trainer's picture menus (patch 0048); only its numbers
 differ. Published as pre-release v0.1.0-dev.7. See the latest entry in `docs/PROGRESS.md`.
 

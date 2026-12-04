@@ -1,0 +1,86 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: mckenna654 <mckenna654@gmail.com>
+Date: Fri, 4 Dec 2026 13:08:18 +1100
+Subject: feat: harder Junior and Little Trainer
+
+Junior: damage 100%/100%, experience x1.25 (bench a quarter of that), opponents' critical hits on,
+catching x2, ordinary trainers bring up to four and bosses their full teams.
+Little: damage 130%/65%, benched Pokemon get a quarter share.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+diff --git a/src/little_trainers.c b/src/little_trainers.c
+index 53d714d5d..905c2a441 100644
+--- a/src/little_trainers.c
++++ b/src/little_trainers.c
+@@ -28,19 +28,19 @@ static const struct LtRules sRules[LT_DIFFICULTY_COUNT] =
+     [LT_DIFFICULTY_LITTLE] =
+     {
+         .freeBalls = TRUE,
+-        .catchRatePercent = 500,          // twice Junior
++        .catchRatePercent = 500,
+         .healAfterBattle = TRUE,
+         .noLossPenalty = TRUE,
+         .keepEverything = TRUE,
+         .autoRespawn = TRUE,
+         .autoSave = TRUE,
+         .expPercent = 250,
+-        .benchExpPercent = 50,
++        .benchExpPercent = 25,
+         .infinitePP = TRUE,
+         .playerNeverMisses = TRUE,
+         .enemyNoCrits = TRUE,
+-        .playerDamagePercent = 150,
+-        .enemyDamagePercent = 50,         // with 150% dealt: three times the edge of the original, twice Junior's
++        .playerDamagePercent = 130,
++        .enemyDamagePercent = 65,         // with 130% dealt: twice the edge of the original and of Junior
+         .gentleTypes = TRUE,              // Little Trainer only: a weak starter matchup is never a wall
+         .playerStatusShield = TRUE,
+         .versionExclusivePercent = 35,
+@@ -57,7 +57,7 @@ static const struct LtRules sRules[LT_DIFFICULTY_COUNT] =
+         .noSideTrips = TRUE,
+         .trainerPartyCap = 2,
+         .leaderPartyCap = 2,
+-        .bossPartyCap = 3,                // (half of Junior's five, rounded up)
++        .bossPartyCap = 3,                // half of Junior's six
+         .autoLearnMoves = TRUE,
+         .tradeEvoLevel = 36,
+         .friendshipEvoThreshold = 150,
+@@ -70,19 +70,19 @@ static const struct LtRules sRules[LT_DIFFICULTY_COUNT] =
+     [LT_DIFFICULTY_JUNIOR] =
+     {
+         .freeBalls = TRUE,
+-        .catchRatePercent = 250,
++        .catchRatePercent = 200,
+         .healAfterBattle = TRUE,
+         .noLossPenalty = TRUE,
+         .keepEverything = TRUE,
+         .autoRespawn = TRUE,
+         .autoSave = TRUE,
+-        .expPercent = 150,
+-        .benchExpPercent = 50,
++        .expPercent = 125,
++        .benchExpPercent = 25,
+         .infinitePP = FALSE,
+         .playerNeverMisses = FALSE,
+-        .enemyNoCrits = TRUE,
+-        .playerDamagePercent = 120,
+-        .enemyDamagePercent = 80,
++        .enemyNoCrits = FALSE,
++        .playerDamagePercent = 100,       // damage both ways as in the original game
++        .enemyDamagePercent = 100,
+         .playerStatusShield = TRUE,
+         .versionExclusivePercent = 35,
+         .encounterRatePercent = 75,
+@@ -96,9 +96,9 @@ static const struct LtRules sRules[LT_DIFFICULTY_COUNT] =
+         .shortIntro = TRUE,
+         .badgeCelebration = TRUE,
+         .noSideTrips = FALSE,
+-        .trainerPartyCap = 3,
++        .trainerPartyCap = 4,
+         .leaderPartyCap = 3,
+-        .bossPartyCap = 5,
++        .bossPartyCap = 6,
+         .autoLearnMoves = TRUE,
+         .tradeEvoLevel = 36,
+         .friendshipEvoThreshold = 150,

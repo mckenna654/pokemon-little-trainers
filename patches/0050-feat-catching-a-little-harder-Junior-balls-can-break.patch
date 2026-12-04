@@ -1,0 +1,272 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: mckenna654 <mckenna654@gmail.com>
+Date: Fri, 4 Dec 2026 13:33:17 +1100
+Subject: feat: catching a little harder, Junior balls can break, softer types
+ on Junior
+
+Little catches at x4 (was x5). Junior: a Poke Ball that misses is used up one time in four; the
+game says so and how many are left, and CATCH is hidden until the next battle when none are.
+Junior also has Little Trainer's gentler type matchups.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+diff --git a/data/battle_scripts_2.s b/data/battle_scripts_2.s
+index 6f41e3ce1..73e0379e5 100644
+--- a/data/battle_scripts_2.s
++++ b/data/battle_scripts_2.s
+@@ -113,6 +113,28 @@ BattleScript_ShakeBallThrow::
+ BattleScript_CatchFailEnd::
+ 	finishaction
+ 
++@ Little Trainers (Junior): the ball that missed was used up
++BattleScript_LtBallBroke::
++	printfromtable gBallEscapeStringIds
++	waitmessage B_WAIT_TIME_LONG
++	printstring STRINGID_LTBALLBROKE
++	waitmessage B_WAIT_TIME_LONG
++	finishaction
++
++BattleScript_LtBallBrokeOneLeft::
++	printfromtable gBallEscapeStringIds
++	waitmessage B_WAIT_TIME_LONG
++	printstring STRINGID_LTBALLBROKEONELEFT
++	waitmessage B_WAIT_TIME_LONG
++	finishaction
++
++BattleScript_LtBallBrokeNoneLeft::
++	printfromtable gBallEscapeStringIds
++	waitmessage B_WAIT_TIME_LONG
++	printstring STRINGID_LTBALLBROKENONELEFT
++	waitmessage B_WAIT_TIME_LONG
++	finishaction
++
+ BattleScript_TrainerBallBlock::
+ 	waitmessage B_WAIT_TIME_LONG
+ 	printstring STRINGID_TRAINERBLOCKEDBALL
+diff --git a/include/battle_scripts.h b/include/battle_scripts.h
+index ed2af35f7..dcf2554f5 100644
+--- a/include/battle_scripts.h
++++ b/include/battle_scripts.h
+@@ -211,6 +211,9 @@ extern const u8 BattleScript_SafariBallThrow[];
+ extern const u8 BattleScript_SuccessBallThrow[];
+ extern const u8 BattleScript_WallyBallThrow[];
+ extern const u8 BattleScript_ShakeBallThrow[];
++extern const u8 BattleScript_LtBallBroke[];
++extern const u8 BattleScript_LtBallBrokeOneLeft[];
++extern const u8 BattleScript_LtBallBrokeNoneLeft[];
+ extern const u8 BattleScript_TrainerBallBlock[];
+ extern const u8 BattleScript_RunByUsingItem[];
+ extern const u8 BattleScript_ActionWatchesCarefully[];
+diff --git a/include/constants/battle_string_ids.h b/include/constants/battle_string_ids.h
+index 24cc01ca6..033227d81 100644
+--- a/include/constants/battle_string_ids.h
++++ b/include/constants/battle_string_ids.h
+@@ -385,7 +385,12 @@
+ #define STRINGID_TRAINER1MON2COMEBACK 384
+ #define STRINGID_TRAINER1MON1AND2COMEBACK 385
+ 
+-#define BATTLESTRINGS_COUNT     386
++// Little Trainers
++#define STRINGID_LTBALLBROKE         386
++#define STRINGID_LTBALLBROKEONELEFT  387
++#define STRINGID_LTBALLBROKENONELEFT 388
++
++#define BATTLESTRINGS_COUNT     389
+ 
+ // This is the string id that gBattleStringsTable starts with.
+ // String ids before this (e.g. STRINGID_INTROMSG) are not in the table,
+diff --git a/include/little_trainers.h b/include/little_trainers.h
+index 3ff67939c..253280eb2 100644
+--- a/include/little_trainers.h
++++ b/include/little_trainers.h
+@@ -23,7 +23,10 @@ enum
+ struct LtRules
+ {
+     // Catching
+-    bool8 freeBalls;            // Poke Balls are never used up and are always available
++    bool8 freeBalls;            // every wild battle starts with at least one Poke Ball, and a thrown ball is
++                                // only used up by ballUsePercent
++    u8 ballUsePercent;          // with freeBalls: chance that a ball that misses is used up (0 = never).
++                                // When none are left, CATCH is not shown until the next battle
+     u16 catchRatePercent;       // scales the original game's catch odds (100 = original, 500 = five
+                                 // times as likely). Never a certainty: the odds still depend on the
+                                 // Pokemon, its health and the ball, as they always did.
+@@ -127,6 +130,11 @@ u8 LT_ChooseMoveSlotToReplace(struct Pokemon *mon, u16 newMove);
+ 
+ // True when the current battle uses the simple battle menu.
+ bool32 LT_SimpleBattleMenuActive(void);
++
++// CATCH throws a Poke Ball: whether there is one to throw; and, when it misses, whether it is used up
++// (ballUsePercent) and the script that says so and how many are left (NULL = the ball is kept).
++bool32 LT_HasBallToThrow(void);
++const u8 *LT_MaybeUseUpBall(void);
+ // Professor Oak talks the player through the first rival battle (original behaviour).
+ bool32 LT_OakBattleLectureActive(void);
+ 
+diff --git a/src/battle_controller_player.c b/src/battle_controller_player.c
+index 7a38ae483..988923204 100644
+--- a/src/battle_controller_player.c
++++ b/src/battle_controller_player.c
+@@ -2554,8 +2554,8 @@ static void PlayerHandleChooseItem(void)
+ 
+     if (LT_SimpleBattleMenuActive())
+     {
+-        // Little Trainers: CATCH throws a Poke Ball directly. Nothing is taken from the bag,
+-        // so it works with an empty bag and the count can never underflow.
++        // Little Trainers: CATCH throws a Poke Ball directly, with no bag. Whether the ball is used up
++        // is decided when it misses (see LT_MaybeUseUpBall).
+         BtlController_EmitOneReturnValue(1, ITEM_POKE_BALL);
+         PlayerBufferExecCompleted();
+         return;
+diff --git a/src/battle_message.c b/src/battle_message.c
+index ab451a725..8dc7c3512 100644
+--- a/src/battle_message.c
++++ b/src/battle_message.c
+@@ -468,6 +468,9 @@ static const u8 sText_TrainerBlockedBall[] = _("The TRAINER blocked the BALL!");
+ static const u8 sText_DontBeAThief[] = _("Don't be a thief!");
+ static const u8 sText_ItDodgedBall[] = _("It dodged the thrown BALL!\nThis POKéMON can't be caught!");
+ static const u8 sText_YouMissedPkmn[] = _("You missed the POKéMON!");
++static const u8 sText_LtBallBroke[] = _("The ball broke!\n{B_BUFF1} balls left!");
++static const u8 sText_LtBallBrokeOneLeft[] = _("The ball broke!\n1 ball left!");
++static const u8 sText_LtBallBrokeNoneLeft[] = _("The ball broke!\nNo balls left!");
+ static const u8 sText_PkmnBrokeFree[] = _("Oh, no!\nThe POKéMON broke free!");
+ static const u8 sText_ItAppearedCaught[] = _("Aww!\nIt appeared to be caught!");
+ static const u8 sText_AarghAlmostHadIt[] = _("Aargh!\nAlmost had it!");
+@@ -768,6 +771,9 @@ const u8 *const gBattleStringsTable[BATTLESTRINGS_COUNT - BATTLESTRINGS_TABLE_ST
+     [STRINGID_ITDODGEDBALL - BATTLESTRINGS_TABLE_START]                  = sText_ItDodgedBall,
+     [STRINGID_YOUMISSEDPKMN - BATTLESTRINGS_TABLE_START]                 = sText_YouMissedPkmn,
+     [STRINGID_PKMNBROKEFREE - BATTLESTRINGS_TABLE_START]                 = sText_PkmnBrokeFree,
++    [STRINGID_LTBALLBROKE - BATTLESTRINGS_TABLE_START]                   = sText_LtBallBroke,
++    [STRINGID_LTBALLBROKEONELEFT - BATTLESTRINGS_TABLE_START]            = sText_LtBallBrokeOneLeft,
++    [STRINGID_LTBALLBROKENONELEFT - BATTLESTRINGS_TABLE_START]           = sText_LtBallBrokeNoneLeft,
+     [STRINGID_ITAPPEAREDCAUGHT - BATTLESTRINGS_TABLE_START]              = sText_ItAppearedCaught,
+     [STRINGID_AARGHALMOSTHADIT - BATTLESTRINGS_TABLE_START]              = sText_AarghAlmostHadIt,
+     [STRINGID_SHOOTSOCLOSE - BATTLESTRINGS_TABLE_START]                  = sText_ShootSoClose,
+diff --git a/src/battle_script_commands.c b/src/battle_script_commands.c
+index 94031d65a..5aa9b8c5f 100644
+--- a/src/battle_script_commands.c
++++ b/src/battle_script_commands.c
+@@ -9704,8 +9704,10 @@ static void Cmd_handleballthrow(void)
+             }
+             else // not caught
+             {
++                const u8 *ballBroke = LT_MaybeUseUpBall(); // Little Trainers (Junior): a miss can use the ball up
++
+                 gBattleCommunication[MULTISTRING_CHOOSER] = shakes;
+-                gBattlescriptCurrInstr = BattleScript_ShakeBallThrow;
++                gBattlescriptCurrInstr = ballBroke ? ballBroke : BattleScript_ShakeBallThrow;
+             }
+         }
+     }
+diff --git a/src/little_trainers.c b/src/little_trainers.c
+index 905c2a441..2e3d2076d 100644
+--- a/src/little_trainers.c
++++ b/src/little_trainers.c
+@@ -2,6 +2,8 @@
+ #include "battle.h"
+ #include "battle_anim.h"
+ #include "battle_main.h"
++#include "battle_message.h"
++#include "battle_scripts.h"
+ #include "battle_script_commands.h"
+ #include "battle_util.h"
+ #include "data.h"
+@@ -28,7 +30,8 @@ static const struct LtRules sRules[LT_DIFFICULTY_COUNT] =
+     [LT_DIFFICULTY_LITTLE] =
+     {
+         .freeBalls = TRUE,
+-        .catchRatePercent = 500,
++        .ballUsePercent = 0,
++        .catchRatePercent = 400,          // twice Junior
+         .healAfterBattle = TRUE,
+         .noLossPenalty = TRUE,
+         .keepEverything = TRUE,
+@@ -41,7 +44,7 @@ static const struct LtRules sRules[LT_DIFFICULTY_COUNT] =
+         .enemyNoCrits = TRUE,
+         .playerDamagePercent = 130,
+         .enemyDamagePercent = 65,         // with 130% dealt: twice the edge of the original and of Junior
+-        .gentleTypes = TRUE,              // Little Trainer only: a weak starter matchup is never a wall
++        .gentleTypes = TRUE,              // a weak starter matchup is never a wall
+         .playerStatusShield = TRUE,
+         .versionExclusivePercent = 35,
+         .encounterRatePercent = 50,
+@@ -70,6 +73,7 @@ static const struct LtRules sRules[LT_DIFFICULTY_COUNT] =
+     [LT_DIFFICULTY_JUNIOR] =
+     {
+         .freeBalls = TRUE,
++        .ballUsePercent = 25,
+         .catchRatePercent = 200,
+         .healAfterBattle = TRUE,
+         .noLossPenalty = TRUE,
+@@ -83,6 +87,7 @@ static const struct LtRules sRules[LT_DIFFICULTY_COUNT] =
+         .enemyNoCrits = FALSE,
+         .playerDamagePercent = 100,       // damage both ways as in the original game
+         .enemyDamagePercent = 100,
++        .gentleTypes = TRUE,              // without it Charmander could not beat Misty
+         .playerStatusShield = TRUE,
+         .versionExclusivePercent = 35,
+         .encounterRatePercent = 75,
+@@ -186,8 +191,8 @@ void LT_OnBattleStart(void)
+     if (!LT_BattleRulesActive())
+         return;
+ 
+-    // Free balls: make sure there is always a Poke Ball to throw. It is never used up
+-    // (see BattleUseFunc_PokeBallEtc), so the count cannot run away or underflow.
++    // Free balls: make sure there is a Poke Ball to throw at the start of every wild battle. It is
++    // only used up by chance (ballUsePercent), so a bag can be empty during a battle but never stays so.
+     if (LT_Rules()->freeBalls
+      && !(gBattleTypeFlags & (BATTLE_TYPE_TRAINER | BATTLE_TYPE_SAFARI | BATTLE_TYPE_POKEDUDE | BATTLE_TYPE_OLD_MAN_TUTORIAL))
+      && !CheckBagHasItem(ITEM_POKE_BALL, 1))
+@@ -196,6 +201,30 @@ void LT_OnBattleStart(void)
+     LT_BattleMenu_Reset();
+ }
+ 
++bool32 LT_HasBallToThrow(void)
++{
++    // Where nothing is ever used up, CATCH works whatever the bag holds.
++    return LT_Rules()->ballUsePercent == 0 || CheckBagHasItem(ITEM_POKE_BALL, 1);
++}
++
++const u8 *LT_MaybeUseUpBall(void)
++{
++    u16 left;
++
++    if (!LT_SimpleBattleMenuActive() || gLastUsedItem != ITEM_POKE_BALL || LT_Rules()->ballUsePercent == 0
++     || Random() % 100 >= LT_Rules()->ballUsePercent)
++        return NULL;
++
++    RemoveBagItem(ITEM_POKE_BALL, 1);
++    left = BagGetQuantityByItemId(ITEM_POKE_BALL);
++    if (left == 0)
++        return BattleScript_LtBallBrokeNoneLeft;
++    if (left == 1)
++        return BattleScript_LtBallBrokeOneLeft;
++    PREPARE_HWORD_NUMBER_BUFFER(gBattleTextBuff1, 3, left)
++    return BattleScript_LtBallBroke;
++}
++
+ void LT_OnBattleDataCleared(void)
+ {
+     if (LT_BattleRulesActive() && LT_Rules()->playerStatusShield)
+diff --git a/src/little_trainers_battle_ui.c b/src/little_trainers_battle_ui.c
+index 90c0b04a0..f9b746d78 100644
+--- a/src/little_trainers_battle_ui.c
++++ b/src/little_trainers_battle_ui.c
+@@ -297,7 +297,7 @@ static bool32 CanLeaveField(u8 battler)
+ // - with nobody to change to, CHANGE would open a list where no choice works;
+ // - while the Pokemon is held in battle, CHANGE could only say "can't be switched out!";
+ // - CATCH is left out where no ball can work: a ghost (the Pokemon Tower Marowak dodges every
+-//   ball) or nowhere to put another Pokemon (party and every PC box full).
++//   ball), nowhere to put another Pokemon (party and every PC box full), or no balls left (Junior).
+ static bool32 SlotShown(u8 slot)
+ {
+     if (slot == LT_MENU_SPECIAL)
+@@ -377,7 +377,7 @@ void LT_BattleMenu_Show(u8 battler)
+     sRecommended = LT_RecommendedAttack(battler, sBasicSlot, sSpecialSlot);
+     sSomeoneToChangeTo = SomeoneToChangeTo(battler);
+     sCanLeave = CanLeaveField(battler);
+-    sCanCatch = !(gBattleTypeFlags & BATTLE_TYPE_GHOST) && !IsPlayerPartyAndPokemonStorageFull();
++    sCanCatch = !(gBattleTypeFlags & BATTLE_TYPE_GHOST) && !IsPlayerPartyAndPokemonStorageFull() && LT_HasBallToThrow();
+ 
+     // The first time the menu opens in a battle the cursor starts on the recommended attack,
+     // so simply pressing A does something sensible. After that it stays where the player left it.
