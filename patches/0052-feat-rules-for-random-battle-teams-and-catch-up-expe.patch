@@ -1,0 +1,88 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: mckenna654 <mckenna654@gmail.com>
+Date: Sun, 6 Dec 2026 17:40:16 +1100
+Subject: feat: rules for random battle teams and catch-up experience
+
+
+diff --git a/include/little_trainers.h b/include/little_trainers.h
+index 253280eb2..be2fca03d 100644
+--- a/include/little_trainers.h
++++ b/include/little_trainers.h
+@@ -42,6 +42,14 @@ struct LtRules
+     // Experience
+     u8 expPercent;              // experience gained, in percent of the original (250 = x2.5)
+     u8 benchExpPercent;         // share given to party members that did not battle (0 = original rules)
++    u8 catchUpExpPercent;       // extra experience, in percent per level, for a Pokemon below the target level
++                                // (the average of the collection's six strongest); at most x4, and never past
++                                // the target (0 = off)
++
++    // Team
++    bool8 randomTeam;           // every battle draws the team at random from the whole collection (party and
++                                // PC): one of each species, its highest-level copy; bosses always face the
++                                // strongest Pokemon. Nothing is ever released: Pokemon only swap places.
+ 
+     // Battles
+     bool8 infinitePP;           // the player's moves never run out of PP
+@@ -190,6 +198,9 @@ u16 LT_MaybeSwapVersionExclusive(u16 species);
+ // How many Pokemon the given trainer brings under the active preset.
+ u8 LT_TrainerPartyCap(u16 trainerNum);
+ 
++// Gym leaders, the rival, the Elite Four and the Champion.
++bool32 LT_IsBossTrainer(u16 trainerNum);
++
+ // Scales damage for the attacker's side according to the active preset.
+ s32 LT_ScaleDamage(s32 damage, u8 battlerAttacker);
+ s32 LT_TypeDamage(s32 damage, u16 moveResultFlags, u8 battlerAttacker);
+diff --git a/src/little_trainers.c b/src/little_trainers.c
+index 87b77ccc5..291772acd 100644
+--- a/src/little_trainers.c
++++ b/src/little_trainers.c
+@@ -39,6 +39,8 @@ static const struct LtRules sRules[LT_DIFFICULTY_COUNT] =
+         .autoSave = TRUE,
+         .expPercent = 250,
+         .benchExpPercent = 25,
++        .catchUpExpPercent = 20,
++        .randomTeam = TRUE,
+         .infinitePP = TRUE,
+         .playerNeverMisses = TRUE,
+         .enemyNoCrits = TRUE,
+@@ -82,6 +84,8 @@ static const struct LtRules sRules[LT_DIFFICULTY_COUNT] =
+         .autoSave = TRUE,
+         .expPercent = 125,
+         .benchExpPercent = 50,
++        .catchUpExpPercent = 20,
++        .randomTeam = TRUE,
+         .infinitePP = FALSE,
+         .playerNeverMisses = FALSE,
+         .enemyNoCrits = FALSE,
+@@ -124,6 +128,8 @@ static const struct LtRules sRules[LT_DIFFICULTY_COUNT] =
+         .autoSave = FALSE,
+         .expPercent = 100,
+         .benchExpPercent = 0,
++        .catchUpExpPercent = 0,
++        .randomTeam = FALSE,
+         .infinitePP = FALSE,
+         .playerNeverMisses = FALSE,
+         .enemyNoCrits = FALSE,
+@@ -653,6 +659,21 @@ u8 LT_TrainerPartyCap(u16 trainerNum)
+     return cap;
+ }
+ 
++bool32 LT_IsBossTrainer(u16 trainerNum)
++{
++    switch (gTrainers[trainerNum].trainerClass)
++    {
++    case TRAINER_CLASS_LEADER:
++    case TRAINER_CLASS_RIVAL_EARLY:
++    case TRAINER_CLASS_RIVAL_LATE:
++    case TRAINER_CLASS_ELITE_FOUR:
++    case TRAINER_CLASS_CHAMPION:
++        return TRUE;
++    default:
++        return FALSE;
++    }
++}
++
+ s32 LT_ScaleDamage(s32 damage, u8 battlerAttacker)
+ {
+     u8 percent;
