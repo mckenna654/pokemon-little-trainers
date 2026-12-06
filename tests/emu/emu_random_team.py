@@ -19,6 +19,8 @@ ORANGE_MAIL = 121
 TRAINER_LEADER_BROCK, TRAINER_TWINS_ELI_ANNE = 414, 484
 ITEM_HM02_FLY, MOVE_FLY, FLY_ACTION = 340, 19, 18 + 2   # CURSOR_OPTION_FIELD_MOVES + FIELD_MOVE_FLY
 START_POKEMON = 1                                        # entry id in sStartMenuOrder
+DIG, TELEPORT, FLASH, CUT = 91, 100, 148, 15
+CANCEL1, SWITCH = 2, 1                                   # CURSOR_OPTION_CANCEL1, CURSOR_OPTION_SWITCH
 PIDGEY_EXP_YIELD = 55
 RULES = {LITTLE: (250, 25), JUNIOR: (125, 50), CLASSIC: (100, 0)}     # expPercent, benchExpPercent
 CATCH_UP_PER_LEVEL, CATCH_UP_MAX = {LITTLE: 20, JUNIOR: 20, CLASSIC: 0}, 400
@@ -74,6 +76,18 @@ class CatchUpExperience(BattleTestCase):
         target = (50 + 10 * 5) // 6                            # 16, not 50
         self.assertEqual(gain, self.expected(LITTLE, fought, level, target))
 
+    def test_the_boost_never_carries_a_pokemon_past_the_target(self):
+        g = self.g
+        level = g.party()[0].level
+        self.collection(*[(SPEAROW, level + 1)] * 6)          # target one level up: boost 120%
+        growth_medium_slow = lambda n: 6 * n ** 3 // 5 - 15 * n ** 2 + 100 * n - 140   # Charmander's curve
+        ceiling = growth_medium_slow(level + 1)
+        g.edit_party_mon(0, exp=ceiling - 2)                   # set-up: two points short of the target level
+        gain, fought, level = self.battle_gain(LITTLE)
+        unboosted = self.expected(LITTLE, fought, level, level)
+        self.assertGreater(unboosted, 2, "set-up: the award alone reaches the target")
+        self.assertEqual(gain, unboosted, "the boost stops at the target; the award itself is never cut")
+
     def test_junior_catches_up_too(self):
         self.collection(*[(SPEAROW, 25)] * 6)
         gain, fought, level = self.battle_gain(JUNIOR)
@@ -108,6 +122,17 @@ def collection(g):
         if box_mon[19] & 2:                                                  # has a species
             mons.append((Mon(box_mon + bytes(20)), box_mon[19] & 4))
     return sorted((m.personality, m.species, m.exp, bool(egg)) for m, egg in mons)
+
+
+def rekey(box_mon, i):
+    """A copy of an 80-byte BoxPokemon with a new personality (same substruct order), re-encrypted."""
+    raw = bytearray(box_mon)
+    personality, ot_id = struct.unpack_from("<II", raw, 0)
+    plain = [w ^ personality ^ ot_id for w in struct.unpack_from("<12I", raw, 32)]
+    new = personality % 24 + 24 * (i + 1)
+    struct.pack_into("<I", raw, 0, new)
+    struct.pack_into("<12I", raw, 32, *[w ^ new ^ ot_id for w in plain])
+    return bytes(raw)
 
 
 class RandomTeam(unittest.TestCase):
@@ -159,19 +184,35 @@ class RandomTeam(unittest.TestCase):
             self.wild_battle_team()
         self.assertEqual(collection(g), before)
 
+    def boss_collection(self):
+        g = self.g
+        for species in KINDS[:5]:
+            give_mon(g, species, 10)
+        give_mon(g, ZAPDOS, 40)                                              # party is full: into the PC
+        for species in KINDS[5:] + [60, 63, 66, 69, 72, 74, 77, 79, 81, 84]:  # 30 kinds in all
+            give_mon(g, species, 10)
+
+    def reseed(self, seed):
+        self.g.w32(self.g.sym("gRngValue"), seed)                           # set-up: a different draw each time
+
     def test_the_strongest_always_comes_to_a_boss(self):
-        for _ in range(5):
-            g = self.g
-            for species in KINDS[:5]:
-                give_mon(g, species, 10)
-            give_mon(g, ZAPDOS, 40)                                          # party is full: into the PC
-            for species in KINDS[5:12]:
-                give_mon(g, species, 10)
-            g.start_trainer_battle(TRAINER_LEADER_BROCK)
-            self.assertTrue(g.wait_action_menu())
-            self.assertIn(ZAPDOS, [m.species for m in g.party()])
+        for seed in (1, 77, 1234, 99999, 31337, 5, 424242, 8):
+            self.boss_collection()
+            self.reseed(seed)
+            self.g.start_trainer_battle(TRAINER_LEADER_BROCK)
+            self.assertTrue(self.g.wait_action_menu())
+            self.assertIn(ZAPDOS, [m.species for m in self.g.party()], f"seed {seed}")
             self.g.close()
             self.g = game_at("route1")
+
+    def test_the_strongest_is_not_always_drawn_for_an_ordinary_battle(self):
+        """The control for the test above: with 30 kinds a random six leave the strongest out most times."""
+        self.boss_collection()
+        left_out = 0
+        for seed in (1, 77, 1234, 99999, 31337, 5, 424242, 8):
+            self.reseed(seed)
+            left_out += ZAPDOS not in [m.species for m in self.wild_battle_team()]
+        self.assertGreater(left_out, 0)
 
     def test_eggs_and_mail_stay_put(self):
         g = self.g
@@ -202,15 +243,19 @@ class RandomTeam(unittest.TestCase):
 
     def test_full_pc_keeps_everyone(self):
         g = self.g
-        for _ in range(5):
-            give_mon(g, PIDGEY, 5)
-        one = g.read(g.sym("gPlayerParty") + 100, BOX_MON)                   # set-up: every PC slot holds a Pidgey
-        base = g.r32(g.sym("gPokemonStoragePtr")) + 4
+        for species in KINDS[:5]:
+            give_mon(g, species, 5)
+        template = bytearray(g.read(g.sym("gPlayerParty") + 100, BOX_MON))   # set-up: every PC slot holds a
+        base = g.r32(g.sym("gPokemonStoragePtr")) + 4                          # different copy of party slot 2
+        strong = rekey(template, 0)
         for i in range(BOXES * PER_BOX):
+            raw = Mon.patch(rekey(template, i) + bytes(20), exp=(100000 if i == 0 else None))[:BOX_MON]
             for j in range(0, BOX_MON, 4):
-                g.w32(base + i * BOX_MON + j, struct.unpack_from("<I", one, j)[0])
+                g.w32(base + i * BOX_MON + j, struct.unpack_from("<I", raw, j)[0])
         before = collection(g)
+        self.assertEqual(len(before), 6 + BOXES * PER_BOX)
         team = self.wild_battle_team()
+        self.assertIn(Mon(strong + bytes(20)).personality, [m.personality for m in team], "set-up: the strong PC copy is drawn")
         self.assertLessEqual(len(team), 6)
         self.assertEqual(collection(g), before)
 
@@ -244,6 +289,17 @@ class FlyWithTheHM(unittest.TestCase):
 
     def test_fly_with_the_hm_and_no_pokemon_that_knows_it(self):
         self.assertIn(FLY_ACTION, self.lead_actions(LITTLE))
+
+    def test_a_lead_with_four_field_moves_still_has_cancel(self):
+        """The action list holds eight entries: SUMMARY, four field moves, SWITCH, ITEM, CANCEL. FLY must not
+        push CANCEL past the end."""
+        g = self.g
+        give_mon(g, PIDGEY, 5)                                              # SWITCH is offered
+        g.edit_party_mon(0, moves=[DIG, TELEPORT, FLASH, CUT])
+        actions = self.lead_actions(LITTLE)
+        self.assertLessEqual(len(actions), 8)
+        self.assertEqual(actions[-1], CANCEL1)
+        self.assertIn(SWITCH, actions)
 
     def test_classic_needs_a_pokemon_that_knows_fly(self):
         self.assertNotIn(FLY_ACTION, self.lead_actions(CLASSIC))

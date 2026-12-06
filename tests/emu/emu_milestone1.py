@@ -151,14 +151,17 @@ class Milestone1(BattleTestCase):
         g.catch()
         g.advance_text(g.free_to_move, what="control after catching")
         self.assertEqual(g.party_count(), 2)
-        lead_before, bench_before = [m.exp for m in g.party()]
-        levels = [m.level for m in g.party()]
+        before = {m.personality: m.exp for m in g.party()}
 
         story.find_wild_battle(g)
         self.assertTrue(g.wait_action_menu())
+        order = [m.personality for m in g.party()]          # the team's order is drawn at random
+        levels = [m.level for m in g.party()]
         enemy = g.battle_mon(1)
         self.assertEqual(self.fight(), WON)
-        lead_after, bench_after = [m.exp for m in g.party()]
+        after = {m.personality: m.exp for m in g.party()}
+        lead_before, bench_before = [before[p] for p in order]
+        lead_after, bench_after = [after[p] for p in order]
 
         yield_ = {16: 55, 19: 57}[enemy["species"]]  # Pidgey, Rattata base experience
         base = yield_ * enemy["level"] // 7
