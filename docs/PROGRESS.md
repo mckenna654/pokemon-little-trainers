@@ -12,7 +12,7 @@ battle, the strongest always coming to boss fights, and Fly with the HM. Design:
 - **Part one done (Little and Junior):** random team from party + PC, one of each kind at its best copy, bosses
   always face the strongest; catch-up experience (+20%/level below the six strongest's average, at most ×4);
   Fly once HM02 is owned. New code in `src/little_trainers_team.c`; hook in `CreateBattleStartTask`.
-- **Results:** `docs/TESTING.md` (2026-12-06). PR #14. Jake: "auto merge and build once its done": version 0.1.0-dev.9.
+- **Results:** `docs/TESTING.md` (2026-12-06). PR #14. Jake: "auto merge and build once its done": version 0.1.0-dev.9. CI green; PR #14 merged, `main` = `develop` at `93b5939`. **v0.1.0-dev.9 published** (pre-release, patch and checksum only), patched ROM SHA-1 `1c57722ba916236d34f066b96e093cdbd2592e30`.
 - **Finding for Jake:** a random-choices Junior player with Charmander lost to Misty eleven times running. The
   same kind of run got eight badges on 2026-12-04 before random teams. Options to discuss: more of the
   strongest in boss fights, or a type-aware pick for bosses.
