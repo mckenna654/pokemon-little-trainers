@@ -31,6 +31,37 @@ a reviewer to inspect one by one. The procedure is the `playtest` skill
 - Speed: roughly 2,000 game frames per second (about 30× real time) on an M-series Mac.
 
 ## Results log
+### 2026-12-06 — Random battle teams, catch-up experience, Fly with the HM (patches 0052–0056)
+ROM SHA-1 `1c57722ba916236d34f066b96e093cdbd2592e30` (the long runs below used `a5dec6e4…`, the same build
+before patch 0056, which only changes the Fly entry in the party menu). Headless mGBA 0.10.5 only.
+- `scripts/test.sh`: hygiene OK, 55 unit tests and 136 emulator tests pass, 1 skipped (the whole-game run, done
+  separately below).
+- **New, emulator (automated):** `emu_random_team.py`, 19 tests. Draw from the PC, one of each kind at its best
+  copy, nothing lost over five battles with 30 Pokémon, bosses always get the strongest (8 reseeded draws, and a
+  control showing ordinary battles leave it out), eggs and mail stay, a one-Pokémon collection, a double battle
+  with one kind, a full PC with a stronger PC copy, Classic unchanged; catch-up amounts, the six-strongest target,
+  the ceiling, Junior and Classic; Fly with the HM, Classic needs the move, a lead with four field moves keeps
+  CANCEL. The behaviour tests **fail on the build before** (catch-up, draw from the PC, best copy, bosses, Fly,
+  the Fly-menu overflow).
+- Older tests changed where they assumed a fixed party or duplicate kinds (`emu_playtest1`, `emu_qa_flows`,
+  `emu_modes`, `emu_milestone1`); the damage tests in `emu_types` now skip turns where the foe was burnt (a burnt
+  Rattata's Guts made the test depend on the random seed).
+- **Whole game by arrow and A on Little:** Hall of Fame (`LT_FULL_RUN=1`, 925 s).
+- **Whole game by random choices** (`qa_journey.py --play random`, normal ROM, Junior's original puzzles on):
+  Little/Charmander 8 badges, 147 won / 11 lost, stopped at the Elite Four. Junior/Bulbasaur and Junior/Squirtle
+  4 badges each (68/8 and 70/7), both stopped in the Rocket Hideout spin-tile maze, a puzzle Junior keeps (the
+  2026-12-04 runs had the puzzles off). **Junior/Charmander 1 badge: lost to Misty eleven times running**
+  (19 won / 17 lost, team levels 13–20, draws that included Geodude and Rattata), stopped after an hour of play.
+- **Looked at:** a wild battle with a drawn team (Caterpie leading), the party screen after it, Brock facing a
+  team with the strongest (Zapdos) in it, FLY on the lead's menu and the fly map (`builds/screenshots/rt-*.png`,
+  `fly-*.png`).
+- **Review:** a fresh reviewer read the whole change: no path loses or duplicates a Pokémon. Fixed: the Fly
+  entry could overflow a full action list; the boss test could pass by chance. Deferred: a one-kind collection
+  keeps one fighter, so double-battle trainers refuse (as with one Pokémon in the original); a mail holder can
+  share its kind with a drawn Pokémon; the draw reads each PC Pokémon several times (a possible short pause
+  before battles with a big PC, not measured).
+- **Not tested:** play by a person; real devices; the grouped PC (not built yet).
+
 ### 2026-12-04 — Harder Junior and Little, breakable balls on Junior (patches 0049–0051)
 ROM SHA-1 `f70cf14504a9ebc469cc351342aa137a16646007`. Headless mGBA 0.10.5 only.
 - `scripts/test.sh full`: hygiene OK, 55 unit tests and 117 emulator tests pass, none skipped
