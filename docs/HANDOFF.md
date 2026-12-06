@@ -1,7 +1,7 @@
 # Handoff
 
 2026-12-06: random battle teams from the whole collection, catch-up experience and Fly with the HM on Little and
-Junior (patches 0052–0056, PR #14). Part two, the grouped PC, is next. See the latest entry in `docs/PROGRESS.md`.
+Junior (patches 0052–0056, PR #14). Version 0.1.0-dev.9. Part two, the grouped PC, is next. See the latest entry in `docs/PROGRESS.md`.
 
 2026-12-04: Junior and Little Trainer are harder and Poké Balls can break on Junior (patches
 0049–0051). Published as pre-release v0.1.0-dev.8. See the latest entry in `docs/PROGRESS.md`.
