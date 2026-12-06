@@ -36,6 +36,8 @@ and earn badges with very little adult help.
 | Ordinary trainers bring | At most 2 | At most 4 | Original teams |
 | Healing | Automatic after every battle | Automatic | Pokémon Centres |
 | Experience | ×2.5 (each benched Pokémon ×0.63) | ×1.25 (each benched Pokémon ×0.63) | Original |
+| Catch-up experience | +20% per level below the average of the six strongest, at most ×4 | The same | None |
+| Battle team | Random from the whole collection (party and PC), one of each kind at its best level; bosses always face the strongest; eggs and mail holders stay | The same | Your party |
 | Battle menu | Picture buttons (ATTACK / SPECIAL / CATCH or CHANGE / RUN) | Picture buttons | Original |
 | Attacks | 2 chosen for you, no PP, never miss | 2 chosen for you, PP used, can miss | Original |
 | Losing | No penalty, friendly message | No money loss | Original |
@@ -59,6 +61,11 @@ break free, and weakening one first helps.
 numbers standpoint instead of menus". Junior has the picture battle menu, the Start menu pictures,
 no typing and automatic move learning; only the numbers above (and the original puzzles and the
 Sevii Islands trip) set it apart.
+
+**Random teams (Jake, 2026-12-06):** every battle draws the team from the whole collection, so every
+catch gets used; the child still chooses what to do in the battle (attack, catch, change, run). Only the
+highest-level copy of each kind is drawn, bosses always face the strongest Pokémon, and catch-up
+experience lifts Pokémon that are behind. Pokémon only swap places with the PC: none is ever lost.
 
 A parent can change the preset at any time in OPTION → MODE. (It is not locked: a child who opens
 the options could change it.) The exact numbers for every preset are in `src/little_trainers.c`.

@@ -3,6 +3,14 @@
 ## Open
 _The QA play-through of 2026-11-26 (`docs/QA-2026-11-26.md`) is the full list with reproduction
 steps; the items below are its confirmed bugs and main points._
+- **Random teams (Little and Junior) are drawn as the battle begins,** after the game has already
+  looked at the old lead for a few things: Repel and Cleanse Tag compare with the previous team's lead,
+  the lead's ability (for example Static) acts on the encounter, and the battle's opening pattern is
+  chosen from the previous team's levels. None of these changes the battle itself.
+- **Junior with Charmander can stall at Misty with random teams:** a random-choices test player lost to her
+  eleven times running (team levels 13–20, draws including Geodude and Rattata). Little was not affected.
+- **The PC is not grouped yet:** duplicates still show one by one. A count per kind is part two of the
+  random-teams design.
 - **QA play-through fixes (v0.1.0-dev.4):** tossing items, releasing Pokémon, CHANGE while trapped,
   the evolution that always stopped, Arena Trap stopping RUN and CATCH where it can't work are
   fixed (#3–#6, patches 0039–0042). Still open from that report: the items below.

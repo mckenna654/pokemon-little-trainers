@@ -63,15 +63,22 @@ class JuniorExperience(BattleTestCase):
         g.advance_text(g.free_to_move, what="control after catching")
         self.assertEqual(g.party_count(), 2)
         g.set_var(VAR_LT_DIFFICULTY, JUNIOR)
-        before = [m.exp for m in g.party()]
+        before = {m.personality: m.exp for m in g.party()}
+        levels = [m.level for m in g.party()]
         story.find_wild_battle(g)
         self.assertTrue(g.wait_action_menu())
+        order = [m.personality for m in g.party()]          # the team's order is drawn at random
+        levels = [next(m.level for m in g.party() if m.personality == p) for p in order]
         enemy = g.battle_mon(1)
         self.assertEqual(self.fight(), WON)
-        lead, bench = [m.exp - b for m, b in zip(g.party(), before)]
+        after = {m.personality: m.exp for m in g.party()}
+        lead, bench = [after[p] - before[p] for p in order]
         base = {16: 55, 19: 57}[enemy["species"]] * enemy["level"] // 7
-        self.assertEqual(lead, base * 125 // 100)
-        self.assertEqual(bench, max(1, base * 50 // 100) * 125 // 100)
+        # catch-up experience (emu_random_team.py): +20% per level below the average of the strongest six
+        target = sum(levels) // len(levels)
+        catch_up = [min(100 + max(0, target - lv) * 20, 400) for lv in levels]
+        self.assertEqual(lead, base * 125 // 100 * catch_up[0] // 100)
+        self.assertEqual(bench, max(1, base * 50 // 100) * 125 // 100 * catch_up[1] // 100)
 
 
 class JuniorBalls(unittest.TestCase):

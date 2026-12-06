@@ -1,6 +1,23 @@
 # Progress and handoff
 
-_Last updated: 2026-12-04 (session 12: harder Junior and Little, breakable balls, patches 0049–0051)_
+_Last updated: 2026-12-06 (session 13: random battle teams, catch-up experience, Fly with the HM, patches 0052–0056)_
+
+## Session 13 — random battle teams (patches 0052–0056)
+
+Jake: "make it so pokemon are randomised from your whole collection when you go into a fight with both npcs or
+pokemon. also merge duplicate pokemon in the collection, maybe an indicator of how many youve caught", then "only
+select the highest level of that pokemon for battle if its a duplicate"; chose catch-up experience for those that
+battle, the strongest always coming to boss fights, and Fly with the HM. Design:
+`docs/superpowers/specs/2026-12-06-random-battle-team-design.md`; plan for part one in `docs/superpowers/plans/`.
+- **Part one done (Little and Junior):** random team from party + PC, one of each kind at its best copy, bosses
+  always face the strongest; catch-up experience (+20%/level below the six strongest's average, at most ×4);
+  Fly once HM02 is owned. New code in `src/little_trainers_team.c`; hook in `CreateBattleStartTask`.
+- **Results:** `docs/TESTING.md` (2026-12-06). PR #14. Jake: "auto merge and build once its done": version 0.1.0-dev.9.
+- **Finding for Jake:** a random-choices Junior player with Charmander lost to Misty eleven times running. The
+  same kind of run got eight badges on 2026-12-04 before random teams. Options to discuss: more of the
+  strongest in boss fights, or a type-aware pick for bosses.
+- **Next:** part two, the grouped PC (one of each kind with a count); Jake's view of the Misty finding;
+  decisions D-01 to D-07, S-02 and QA-09.
 
 ## Session 12 — harder Junior and Little (patches 0049–0051)
 

@@ -76,14 +76,18 @@ class ExchangeTestCase(unittest.TestCase):
             g.set_battle_hp(0, TOUGH)
             g.set_battle_hp(1, TOUGH)
             g.w32(me + 0x4C, 0)                         # set-up: no burn (Classic has no Safeguard)
+            g.w32(foe + 0x4C, 0)                        # set-up: no burn on the foe either (a burnt Rattata's
+                                                        # Guts raises its Attack by half)
             if mode == CLASSIC:
                 g.use_move(0)
             else:
                 g.attack()
             self.assertTrue(g.wait_action_menu(), "set-up: both survive the turn")
+            foe_burnt = g.r32(foe + 0x4C) != 0              # burnt this turn: its hit may be weaker (or, with
+                                                            # Guts, stronger); measure another turn
             if dealt is None and g.last_move(0) == my_move and g.battle_mon(1)["hp"] < TOUGH:
                 dealt = TOUGH - g.battle_mon(1)["hp"]
-            if taken is None and g.last_move(1) == foe_move and g.battle_mon(0)["hp"] < TOUGH:
+            if taken is None and not foe_burnt and g.last_move(1) == foe_move and g.battle_mon(0)["hp"] < TOUGH:
                 taken = TOUGH - g.battle_mon(0)["hp"]
             if dealt is not None and taken is not None:
                 break

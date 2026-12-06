@@ -256,8 +256,9 @@ class Evolution(QaTestCase):
 class CatchingWhenFull(QaTestCase):
     def test_with_six_pokemon_the_catch_goes_to_the_pc(self):
         g = self.g
-        for _ in range(5):
-            give_mon(g, RATTATA)                         # set-up: a full party
+        for species in (10, 13, 19, 21, 23):
+            give_mon(g, species)                         # set-up: a full party, all different (the battle
+                                                         # team is one of each kind: emu_random_team.py)
         self.assertEqual(g.party_count(), 6)
         story.find_wild_battle(g)
         self.assertTrue(g.wait_action_menu())
@@ -371,8 +372,8 @@ class DoubleBattle(QaTestCase):
 
     def start_double_battle(self):
         g = self.g
-        give_mon(g, PIDGEY)                              # set-up: two to fight, one on the bench
-        give_mon(g, PIDGEY)
+        give_mon(g, PIDGEY)                              # set-up: two to fight, one on the bench, all
+        give_mon(g, RATTATA)                             # different (the team is one of each kind)
         buf = g.sym("gStringVar4") + 0x2F0
         g.w8(buf, 0xFF)                                  # set-up: empty texts for the script
         text = list(struct.pack("<I", buf))

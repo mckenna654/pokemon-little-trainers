@@ -151,18 +151,25 @@ class Milestone1(BattleTestCase):
         g.catch()
         g.advance_text(g.free_to_move, what="control after catching")
         self.assertEqual(g.party_count(), 2)
-        lead_before, bench_before = [m.exp for m in g.party()]
+        before = {m.personality: m.exp for m in g.party()}
 
         story.find_wild_battle(g)
         self.assertTrue(g.wait_action_menu())
+        order = [m.personality for m in g.party()]          # the team's order is drawn at random
+        levels = [m.level for m in g.party()]
         enemy = g.battle_mon(1)
         self.assertEqual(self.fight(), WON)
-        lead_after, bench_after = [m.exp for m in g.party()]
+        after = {m.personality: m.exp for m in g.party()}
+        lead_before, bench_before = [before[p] for p in order]
+        lead_after, bench_after = [after[p] for p in order]
 
         yield_ = {16: 55, 19: 57}[enemy["species"]]  # Pidgey, Rattata base experience
         base = yield_ * enemy["level"] // 7
-        self.assertEqual(lead_after - lead_before, base * 250 // 100, "battler gets x2.5")
-        self.assertEqual(bench_after - bench_before, max(1, base * 25 // 100) * 250 // 100,
+        # catch-up experience (emu_random_team.py): +20% per level below the average of the strongest six
+        target = sum(levels) // len(levels)
+        catch_up = [min(100 + max(0, target - lv) * 20, 400) for lv in levels]
+        self.assertEqual(lead_after - lead_before, base * 250 // 100 * catch_up[0] // 100, "battler gets x2.5")
+        self.assertEqual(bench_after - bench_before, max(1, base * 25 // 100) * 250 // 100 * catch_up[1] // 100,
                          "benched Pokemon gets a quarter of that, also boosted")
 
     # --- move learning --------------------------------------------------------------------

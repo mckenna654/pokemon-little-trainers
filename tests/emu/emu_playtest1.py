@@ -198,16 +198,18 @@ class FirstRivalBattle(unittest.TestCase):
         story.start_rival_battle(g)
         self.assertTrue(g.wait_action_menu())
         g.frames(20)
-        self.assertEqual(g.battle_mon(0)["species"], CHARMANDER)
+        lead = g.battle_mon(0)["species"]                # the team is drawn at random (emu_random_team.py)
+        self.assertIn(lead, (CHARMANDER, PIDGEY))
+        other = PIDGEY if lead == CHARMANDER else CHARMANDER
         g.press("RIGHT", wait=8)
         self.assertEqual(g.menu_cursor(), g.CHANGE)
         lectured = False
         for _ in range(300):
             g.press("A", hold=3, wait=13)
             lectured = lectured or lecture_tasks_running(g) or self.oak_is_talking()
-            if g.at_action_menu() and g.battle_mon(0)["species"] != CHARMANDER:
+            if g.at_action_menu() and g.battle_mon(0)["species"] != lead:
                 break
-        self.assertEqual(g.battle_mon(0)["species"], PIDGEY, "pressing A sent out the other Pokemon")
+        self.assertEqual(g.battle_mon(0)["species"], other, "pressing A sent out the other Pokemon")
         self.assertFalse(lectured, "nobody explained the list of Pokemon")
 
 
