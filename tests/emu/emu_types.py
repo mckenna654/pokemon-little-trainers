@@ -76,6 +76,8 @@ class ExchangeTestCase(unittest.TestCase):
             g.set_battle_hp(0, TOUGH)
             g.set_battle_hp(1, TOUGH)
             g.w32(me + 0x4C, 0)                         # set-up: no burn (Classic has no Safeguard)
+            g.w32(foe + 0x4C, 0)                        # set-up: no burn on the foe either (a burnt Rattata's
+                                                        # Guts raises its Attack by half)
             if mode == CLASSIC:
                 g.use_move(0)
             else:
