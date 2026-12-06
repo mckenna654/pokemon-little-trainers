@@ -1,0 +1,329 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: mckenna654 <mckenna654@gmail.com>
+Date: Sun, 6 Dec 2026 21:04:32 +1100
+Subject: feat: every battle draws a random team from the whole collection
+
+
+diff --git a/include/little_trainers.h b/include/little_trainers.h
+index 108603790..852462623 100644
+--- a/include/little_trainers.h
++++ b/include/little_trainers.h
+@@ -203,6 +203,10 @@ u8 LT_TrainerPartyCap(u16 trainerNum);
+ u8 LT_CatchUpTargetLevel(void);
+ u32 LT_CatchUpExp(struct Pokemon *mon, u32 exp);
+ 
++// Random battle teams (src/little_trainers_team.c): called as every battle starts, before anything reads the
++// party for the battle itself.
++void LT_DrawBattleTeam(void);
++
+ // Gym leaders, the rival, the Elite Four and the Champion.
+ bool32 LT_IsBossTrainer(u16 trainerNum);
+ 
+diff --git a/ld_script.ld b/ld_script.ld
+index d435f66ea..35b694a53 100644
+--- a/ld_script.ld
++++ b/ld_script.ld
+@@ -131,6 +131,7 @@ SECTIONS {
+         src/little_trainers.o(.text);
+         src/little_trainers_battle_ui.o(.text);
+         src/little_trainers_nav.o(.text);
++        src/little_trainers_team.o(.text);
+         src/cable_club.o(.text);
+         src/trainer_see.o(.text);
+         src/wild_encounter.o(.text);
+@@ -459,6 +460,7 @@ SECTIONS {
+         src/little_trainers.o(.rodata);
+         src/little_trainers_battle_ui.o(.rodata);
+         src/little_trainers_nav.o(.rodata);
++        src/little_trainers_team.o(.rodata);
+         src/cable_club.o(.rodata);
+         src/trainer_see.o(.rodata);
+         src/wild_encounter.o(.rodata);
+diff --git a/src/battle_setup.c b/src/battle_setup.c
+index 6d62084db..7a0fb498e 100644
+--- a/src/battle_setup.c
++++ b/src/battle_setup.c
+@@ -1,4 +1,5 @@
+ #include "global.h"
++#include "little_trainers.h"
+ #include "task.h"
+ #include "help_system.h"
+ #include "overworld.h"
+@@ -212,7 +213,10 @@ static void Task_BattleStart(u8 taskId)
+ 
+ static void CreateBattleStartTask(u8 transition, u16 song) // song == 0 means default music for current map
+ {
+-    u8 taskId = CreateTask(Task_BattleStart, 1);
++    u8 taskId;
++
++    LT_DrawBattleTeam();
++    taskId = CreateTask(Task_BattleStart, 1);
+ 
+     gTasks[taskId].tTransition = transition;
+     PlayMapChosenOrBattleBGM(song);
+diff --git a/src/little_trainers_team.c b/src/little_trainers_team.c
+new file mode 100644
+index 000000000..386391e9f
+--- /dev/null
++++ b/src/little_trainers_team.c
+@@ -0,0 +1,260 @@
++#include "global.h"
++#include "battle.h"
++#include "data.h"
++#include "little_trainers.h"
++#include "mail_data.h"
++#include "malloc.h"
++#include "pokemon.h"
++#include "pokemon_storage_system.h"
++#include "random.h"
++#include "constants/species.h"
++
++// Pokemon: Little Trainers - random battle teams (rule randomTeam).
++//
++// Every battle draws its team at random from the whole collection, the party and every PC box: one of each
++// species, its highest-level copy. Boss trainers always face the collection's strongest Pokemon. The drawn
++// team becomes the party: Pokemon only swap places with the PC, one for one, so nothing is ever lost.
++// Eggs (so they can hatch) and Pokemon holding mail (mail would be lost in the PC) never move.
++
++// A Pokemon's place: 0-5 a party slot, then the PC boxes in order.
++#define LOC_NONE 0xFFFF
++#define LOC_IS_PARTY(loc) ((loc) < PARTY_SIZE)
++#define LOC_BOX(loc) (((loc) - PARTY_SIZE) / IN_BOX_COUNT)
++#define LOC_POS(loc) (((loc) - PARTY_SIZE) % IN_BOX_COUNT)
++#define LOC_OF_BOX(box, pos) (PARTY_SIZE + (box) * IN_BOX_COUNT + (pos))
++#define LOC_COUNT (PARTY_SIZE + TOTAL_BOXES_COUNT * IN_BOX_COUNT)
++
++struct TeamDraw
++{
++    u16 bestLoc[NUM_SPECIES];       // where each species' highest-level copy is (LOC_NONE: not owned)
++    u8 bestLevel[NUM_SPECIES];
++    u16 pool[LOC_COUNT];            // the best copy of every species owned
++    u16 picked[PARTY_SIZE];
++    u8 fixed[PARTY_SIZE];           // party slots that never move
++    struct Pokemon newParty[PARTY_SIZE];
++};
++
++static struct BoxPokemon *BoxMonAt(u16 loc)
++{
++    return GetBoxedMonPtr(LOC_BOX(loc), LOC_POS(loc));
++}
++
++static bool32 IsFighter(u16 loc)
++{
++    if (LOC_IS_PARTY(loc))
++        return GetMonData(&gPlayerParty[loc], MON_DATA_SPECIES) != SPECIES_NONE
++            && !GetMonData(&gPlayerParty[loc], MON_DATA_IS_EGG)
++            && !GetMonData(&gPlayerParty[loc], MON_DATA_SANITY_IS_BAD_EGG);
++    return GetBoxMonData(BoxMonAt(loc), MON_DATA_SPECIES) != SPECIES_NONE
++        && !GetBoxMonData(BoxMonAt(loc), MON_DATA_IS_EGG)
++        && !GetBoxMonData(BoxMonAt(loc), MON_DATA_SANITY_IS_BAD_EGG);
++}
++
++static bool32 IsFixed(u8 slot)
++{
++    return GetMonData(&gPlayerParty[slot], MON_DATA_SPECIES) != SPECIES_NONE
++        && (!IsFighter(slot) || ItemIsMail(GetMonData(&gPlayerParty[slot], MON_DATA_HELD_ITEM)));
++}
++
++static u16 SpeciesAt(u16 loc)
++{
++    if (LOC_IS_PARTY(loc))
++        return GetMonData(&gPlayerParty[loc], MON_DATA_SPECIES);
++    return GetBoxMonData(BoxMonAt(loc), MON_DATA_SPECIES);
++}
++
++static u8 LevelAt(u16 loc)
++{
++    if (LOC_IS_PARTY(loc))
++        return GetMonData(&gPlayerParty[loc], MON_DATA_LEVEL);
++    return GetLevelFromBoxMonExp(BoxMonAt(loc));
++}
++
++static bool32 IsPicked(const struct TeamDraw *d, u8 count, u16 loc)
++{
++    u8 i;
++
++    for (i = 0; i < count; i++)
++    {
++        if (d->picked[i] == loc)
++            return TRUE;
++    }
++    return FALSE;
++}
++
++static bool32 IsDoubleBattle(void)
++{
++    if (gBattleTypeFlags & BATTLE_TYPE_DOUBLE)
++        return TRUE;
++    // A trainer's double battle is only flagged once the battle is being set up, after the draw.
++    return (gBattleTypeFlags & BATTLE_TYPE_TRAINER) && gTrainers[gTrainerBattleOpponent_A].doubleBattle;
++}
++
++static bool32 IsBossBattle(void)
++{
++    return (gBattleTypeFlags & BATTLE_TYPE_TRAINER) && LT_IsBossTrainer(gTrainerBattleOpponent_A);
++}
++
++// Place a Pokemon leaving the party into the PC: first into a slot freed by a Pokemon that joined the team,
++// otherwise into any empty slot. FALSE when the PC has no room (the Pokemon then stays in the party).
++static bool32 PutInPC(struct TeamDraw *d, u8 pickedCount, u8 *nextFreed, struct Pokemon *mon)
++{
++    u8 box, pos;
++
++    while (*nextFreed < pickedCount)
++    {
++        u16 loc = d->picked[(*nextFreed)++];
++
++        if (!LOC_IS_PARTY(loc))
++        {
++            *BoxMonAt(loc) = mon->box;
++            return TRUE;
++        }
++    }
++    for (box = 0; box < TOTAL_BOXES_COUNT; box++)
++    {
++        for (pos = 0; pos < IN_BOX_COUNT; pos++)
++        {
++            if (GetBoxMonData(GetBoxedMonPtr(box, pos), MON_DATA_SPECIES) == SPECIES_NONE)
++            {
++                *GetBoxedMonPtr(box, pos) = mon->box;
++                return TRUE;
++            }
++        }
++    }
++    return FALSE;
++}
++
++void LT_DrawBattleTeam(void)
++{
++    struct TeamDraw *d;
++    u16 loc, species, strongest = LOC_NONE;
++    u16 poolCount = 0, i, j, tmp;
++    u8 fixedCount = 0, slots, count = 0, newCount = 0, nextFreed = 0, fighters;
++
++    if (!LT_BattleRulesActive() || !LT_Rules()->randomTeam
++     || (gBattleTypeFlags & (BATTLE_TYPE_SAFARI | BATTLE_TYPE_POKEDUDE | BATTLE_TYPE_OLD_MAN_TUTORIAL)))
++        return;
++
++    d = AllocZeroed(sizeof(*d));
++    if (d == NULL)
++        return;
++    for (i = 0; i < NUM_SPECIES; i++)
++        d->bestLoc[i] = LOC_NONE;
++
++    // The best copy of each species (party first, so a tie keeps the one already in the party).
++    for (loc = 0; loc < LOC_COUNT; loc++)
++    {
++        if (LOC_IS_PARTY(loc) && IsFixed(loc))
++        {
++            d->fixed[fixedCount++] = loc;
++            continue;
++        }
++        if (!IsFighter(loc))
++            continue;
++        species = SpeciesAt(loc);
++        if (d->bestLoc[species] == LOC_NONE || LevelAt(loc) > d->bestLevel[species])
++        {
++            d->bestLoc[species] = loc;
++            d->bestLevel[species] = LevelAt(loc);
++        }
++    }
++    for (species = 0; species < NUM_SPECIES; species++)
++    {
++        if (d->bestLoc[species] == LOC_NONE)
++            continue;
++        d->pool[poolCount++] = d->bestLoc[species];
++        if (strongest == LOC_NONE || d->bestLevel[species] > LevelAt(strongest))
++            strongest = d->bestLoc[species];
++    }
++    if (poolCount == 0)
++    {
++        Free(d);
++        return;
++    }
++
++    // Draw: bosses always face the strongest, the rest at random (partial Fisher-Yates).
++    slots = PARTY_SIZE - fixedCount;
++    if (IsBossBattle() && slots > 0)
++    {
++        for (i = 0; d->pool[i] != strongest; i++)
++            ;
++        d->pool[i] = d->pool[--poolCount];
++        d->picked[count++] = strongest;
++    }
++    for (i = 0; count < slots && i < poolCount; i++)
++    {
++        j = i + Random() % (poolCount - i);
++        tmp = d->pool[i];
++        d->pool[i] = d->pool[j];
++        d->pool[j] = tmp;
++        d->picked[count++] = d->pool[i];
++    }
++
++    // A double battle needs two Pokemon that can fight: with only one species, bring a second copy.
++    fighters = count;
++    for (i = 0; i < fixedCount; i++)
++    {
++        if (IsFighter(d->fixed[i]))
++            fighters++;
++    }
++    if (IsDoubleBattle() && fighters < 2 && count < slots)
++    {
++        u16 best = LOC_NONE;
++
++        for (loc = 0; loc < LOC_COUNT; loc++)
++        {
++            if (IsFighter(loc) && !(LOC_IS_PARTY(loc) && IsFixed(loc)) && !IsPicked(d, count, loc)
++             && (best == LOC_NONE || LevelAt(loc) > LevelAt(best)))
++                best = loc;
++        }
++        if (best != LOC_NONE)
++            d->picked[count++] = best;
++    }
++
++    // Random order, so the lead is a surprise too.
++    for (i = count; i > 1; i--)
++    {
++        j = Random() % i;
++        tmp = d->picked[i - 1];
++        d->picked[i - 1] = d->picked[j];
++        d->picked[j] = tmp;
++    }
++
++    // The new party: the team, then the Pokemon that never move. Read every PC Pokemon before any PC slot
++    // is written.
++    for (i = 0; i < count; i++)
++    {
++        if (LOC_IS_PARTY(d->picked[i]))
++            d->newParty[newCount++] = gPlayerParty[d->picked[i]];
++        else
++            BoxMonToMon(BoxMonAt(d->picked[i]), &d->newParty[newCount++]);
++    }
++    for (i = 0; i < fixedCount; i++)
++        d->newParty[newCount++] = gPlayerParty[d->fixed[i]];
++
++    // Party members that were not drawn go to the PC; with no room they stay in the party.
++    for (loc = 0; loc < PARTY_SIZE; loc++)
++    {
++        if (GetMonData(&gPlayerParty[loc], MON_DATA_SPECIES) == SPECIES_NONE || IsFixed(loc) || IsPicked(d, count, loc))
++            continue;
++        if (!PutInPC(d, count, &nextFreed, &gPlayerParty[loc]) && newCount < PARTY_SIZE)
++            d->newParty[newCount++] = gPlayerParty[loc];
++    }
++    // PC slots freed by the team and not refilled are now empty.
++    for (; nextFreed < count; nextFreed++)
++    {
++        if (!LOC_IS_PARTY(d->picked[nextFreed]))
++            ZeroBoxMonData(BoxMonAt(d->picked[nextFreed]));
++    }
++
++    for (i = 0; i < PARTY_SIZE; i++)
++    {
++        if (i < newCount)
++            gPlayerParty[i] = d->newParty[i];
++        else
++            ZeroMonData(&gPlayerParty[i]);
++    }
++    CalculatePlayerPartyCount();
++    Free(d);
++}
