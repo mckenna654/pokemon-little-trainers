@@ -9,7 +9,9 @@ Plan: `docs/superpowers/plans/2026-12-07-random-battle-team-part2.md`.
 - **Done (Little and Junior):** switching on the PC tidies it (one of each kind first, spares, eggs; nothing
   released) and the info panel shows "×N" owned; bosses face the six highest-level kinds, led by one their types
   don't hit hard, weak kinds last. Classic unchanged.
-- **Results:** `docs/TESTING.md` (2026-12-07). Suite green; screens looked at.
+- **Results:** `docs/TESTING.md` (2026-12-07). Suite green; screens looked at. PR #15 merged, `main` = `develop`
+  at `7590264`. **v0.1.0-dev.10 published** (pre-release, patch and checksum only), patched ROM SHA-1
+  `f2d91e34fe2147bac6845a5d4c873d99db8a9cff`.
 - **Not fixed:** Junior with Charmander still stalls at Brock or Misty under random-choices play. Cause found:
   levels too low (experience spread over every catch; catch-up aims only at the average of the six strongest).
 - **Next:** aim catch-up at the next gym leader's level (agent's call in the design), then re-run the Junior

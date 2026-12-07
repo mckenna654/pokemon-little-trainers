@@ -1,6 +1,6 @@
 # Handoff
 
-2026-12-07: grouped PC with counts and bosses facing your best six (patches 0057–0063). Version 0.1.0-dev.10 (PR to follow).
+2026-12-07: grouped PC with counts and bosses facing your best six (patches 0057–0063). Version 0.1.0-dev.10, PR #15, published as pre-release v0.1.0-dev.10.
 Junior with Charmander still stalls early under random play; next is aiming catch-up at the next gym leader's
 level. See the latest entry in `docs/PROGRESS.md`.
 
