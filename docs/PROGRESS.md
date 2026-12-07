@@ -6,7 +6,8 @@ _Last updated: 2026-12-07 (session 14: grouped PC, bosses face your best six, pa
 
 - **Later the same day (Jake: "just finish it now"):** catch-up experience now aims at the higher of the six
   strongest's average and the next unbeaten gym leader's strongest Pokémon (patch 0064). Junior/Charmander
-  random-choices runs: 4, 0 and 4 badges (were 1, 0, 1). Version 0.1.0-dev.11. Still open: a poor early
+  random-choices runs: 4, 0 and 4 badges (were 1, 0, 1). Version 0.1.0-dev.11. PR #16 merged, `main` = `develop` at
+  `1ad7ce5`; **v0.1.0-dev.11 published** (patch only), patched ROM SHA-1 `4d98559d2f3e5ae4d558bd5486ecebf5c6abfb0d`. Still open: a poor early
   collection can stall at Brock; Junior now loses fewer battles than tuned on 2026-12-04 (`KNOWN_ISSUES.md`).
 
 Jake: "finish the whole request" (part two plus the Misty finding), then "Bosses get your best six".
