@@ -31,6 +31,26 @@ a reviewer to inspect one by one. The procedure is the `playtest` skill
 - Speed: roughly 2,000 game frames per second (about 30× real time) on an M-series Mac.
 
 ## Results log
+### 2026-12-07 — Grouped PC, bosses face your best six (patches 0057–0063)
+ROM SHA-1 `f2d91e34fe2147bac6845a5d4c873d99db8a9cff`. Headless mGBA only.
+- `scripts/test.sh`: hygiene OK, 55 unit tests and 147 emulator tests pass, 1 skipped.
+- **New, emulator (automated), `emu_random_team.py` (30 tests):** the PC puts one of each kind first in Pokédex
+  order with the best PC copy, spares after, eggs last, packed from box 1; nothing lost; Classic's PC untouched;
+  " ×3" in the PC's info text (Classic: none); bosses face the six highest-level kinds; a level tie goes to a kind
+  not weak to the boss; only the Pokémon a shortened boss team sends out count (Agatha on Little); the lead
+  suits the fight and weak kinds go last; a team still fills when most kinds are weak. Each new behaviour test
+  **failed first** on the build before its change.
+- **Looked at:** the PC with "Lv20 ×2" and "Lv30 ×3" (`builds/screenshots/pc-grouped*.png`): the text fits.
+- **Random choices on Junior** (`qa_journey.py --play random`, three player seeds): with random boss teams that
+  avoid weak kinds, Charmander got 0, 0 and 1 badges; with bosses facing the best six, 1, 0 and 1 (stuck at Brock
+  or Misty, team levels 4–13 at Brock). Squirtle 3 and 4 badges (Route 10, Rocket Hideout maze; 2 lost). The
+  boss changes did not fix the Charmander stall: see `KNOWN_ISSUES.md`.
+- **Little, same build:** whole game by arrow and A reached the Hall of Fame (`LT_FULL_RUN=1`, 655 s); random
+  choices with Charmander got all 8 badges (138 won / 4 lost) and reached the Elite Four.
+- **Review:** a fresh reviewer read the PC and boss changes: arranging cannot lose or duplicate a Pokémon; the
+  text cannot overflow. Fixed: the boss's types counted Pokémon a shortened team never sends. Deferred: a full
+  PC may pause up to about a second when switched on; the count is cut at level 100 with 10+ copies.
+
 ### 2026-12-06 — Random battle teams, catch-up experience, Fly with the HM (patches 0052–0056)
 ROM SHA-1 `1c57722ba916236d34f066b96e093cdbd2592e30` (the long runs below used `a5dec6e4…`, the same build
 before patch 0056, which only changes the Fly entry in the party menu). Headless mGBA 0.10.5 only.

@@ -1,0 +1,68 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: mckenna654 <mckenna654@gmail.com>
+Date: Mon, 7 Dec 2026 16:27:37 +1100
+Subject: fix: boss teams lead with a kind that suits the fight, highest level
+ first
+
+
+diff --git a/src/little_trainers_team.c b/src/little_trainers_team.c
+index 1072ece25..7b5628c4e 100644
+--- a/src/little_trainers_team.c
++++ b/src/little_trainers_team.c
+@@ -176,6 +176,29 @@ static u16 PutBossMatchUpsFirst(u16 *pool, u16 poolCount)
+     return front;
+ }
+ 
++// Boss fights: kinds not weak to the boss first, by level (highest first), then the weak ones by level.
++static void OrderBossTeam(struct TeamDraw *d, u8 count)
++{
++    u32 bossTypes = BossTypes();
++    u8 rank[PARTY_SIZE], i, j, r;
++    u16 loc;
++
++    for (i = 0; i < count; i++)
++        rank[i] = (IsWeakTo(SpeciesAt(d->picked[i]), bossTypes) ? 0 : 128) + LevelAt(d->picked[i]);
++    for (i = 1; i < count; i++)
++    {
++        loc = d->picked[i];
++        r = rank[i];
++        for (j = i; j > 0 && rank[j - 1] < r; j--)
++        {
++            d->picked[j] = d->picked[j - 1];
++            rank[j] = rank[j - 1];
++        }
++        d->picked[j] = loc;
++        rank[j] = r;
++    }
++}
++
+ // Picks at random from pool[start..end) until the team is full (partial Fisher-Yates).
+ static u8 DrawFrom(struct TeamDraw *d, u8 count, u8 slots, u16 start, u16 end)
+ {
+@@ -306,14 +329,19 @@ void LT_DrawBattleTeam(void)
+             d->picked[count++] = best;
+     }
+ 
+-    // Random order, so the lead is a surprise too. Not for bosses: the strongest leads, kinds the boss's types
+-    // hit hard come last (already the order they were drawn in).
+-    for (i = IsBossBattle() ? 0 : count; i > 1; i--)
++    // Random order, so the lead is a surprise too. Not for bosses: kinds the boss's types don't hit hard lead,
++    // highest level first; kinds weak to the boss come last (a tie keeps the random draw order).
++    if (IsBossBattle())
++        OrderBossTeam(d, count);
++    else
+     {
+-        j = Random() % i;
+-        tmp = d->picked[i - 1];
+-        d->picked[i - 1] = d->picked[j];
+-        d->picked[j] = tmp;
++        for (i = count; i > 1; i--)
++        {
++            j = Random() % i;
++            tmp = d->picked[i - 1];
++            d->picked[i - 1] = d->picked[j];
++            d->picked[j] = tmp;
++        }
+     }
+ 
+     // The new party: the team, then the Pokemon that never move. Read every PC Pokemon before any PC slot

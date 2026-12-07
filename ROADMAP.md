@@ -85,7 +85,8 @@ Legend: [x] done and emulator-tested · [~] built, test incomplete · [ ] not st
 - [x] Parent control: OPTION → MODE (Little / Junior / Classic), saved with the game
 - [x] Title screen banner
 - [x] Random battle teams from the whole collection, catch-up experience, Fly with the HM (Little and Junior)
-- [ ] Grouped PC: one of each kind with a count (part two of the random-teams design)
+- [x] Grouped PC: one of each kind with a count (part two of the random-teams design)
+- [x] Boss teams avoid kinds weak to the boss's types
 - [ ] Simplified party and storage, sticker-book Pokédex, collection celebrations
 
 ## Milestone 7 — Optional polish (v1.0.0)
