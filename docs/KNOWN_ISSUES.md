@@ -7,10 +7,15 @@ steps; the items below are its confirmed bugs and main points._
   looked at the old lead for a few things: Repel and Cleanse Tag compare with the previous team's lead,
   the lead's ability (for example Static) acts on the encounter, and the battle's opening pattern is
   chosen from the previous team's levels. None of these changes the battle itself.
-- **Junior with Charmander can stall at Misty with random teams:** a random-choices test player lost to her
-  eleven times running (team levels 13–20, draws including Geodude and Rattata). Little was not affected.
-- **The PC is not grouped yet:** duplicates still show one by one. A count per kind is part two of the
-  random-teams design.
+- **Junior with Charmander stalls at Brock or Misty with random teams:** random-choices test players got 1, 0
+  and 1 badges in three runs (2026-12-07), even with bosses facing the best six. The cause is levels, not who is
+  picked: experience is spread over every catch, and catch-up only aims at the average of your six strongest,
+  so the team reaches Brock at levels 4–13 (his are 12–14). Squirtle got 4 badges. Before random teams the same
+  test got 8 badges with Charmander. Next step: aim catch-up at the next gym leader's level.
+- **The PC is tidied only when it is switched on:** Pokémon moved around during a visit stay where they were put
+  until the next visit. The count is read when the PC is switched on (it cannot change during a visit, as
+  nothing can be released). With ten or more copies of a level-100 kind, the count's last digit is cut off.
+- **Switching on a full PC pauses for up to about a second** (estimated, not measured) while it is tidied.
 - **QA play-through fixes (v0.1.0-dev.4):** tossing items, releasing Pokémon, CHANGE while trapped,
   the evolution that always stopped, Arena Trap stopping RUN and CATCH where it can't work are
   fixed (#3–#6, patches 0039–0042). Still open from that report: the items below.

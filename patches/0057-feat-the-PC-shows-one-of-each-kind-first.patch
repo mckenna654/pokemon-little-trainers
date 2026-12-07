@@ -1,0 +1,191 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: mckenna654 <mckenna654@gmail.com>
+Date: Mon, 7 Dec 2026 16:00:33 +1100
+Subject: feat: the PC shows one of each kind first
+
+
+diff --git a/include/little_trainers.h b/include/little_trainers.h
+index 852462623..efb7a340d 100644
+--- a/include/little_trainers.h
++++ b/include/little_trainers.h
+@@ -207,6 +207,11 @@ u32 LT_CatchUpExp(struct Pokemon *mon, u32 exp);
+ // party for the battle itself.
+ void LT_DrawBattleTeam(void);
+ 
++// The grouped PC: arranges the PC (one of each kind first) when it is switched on, and how many of a kind the
++// player owns (party and PC; 0 when the rule is off).
++void LT_ArrangePC(void);
++u8 LT_KindCount(u16 species);
++
+ // Gym leaders, the rival, the Elite Four and the Champion.
+ bool32 LT_IsBossTrainer(u16 trainerNum);
+ 
+diff --git a/src/little_trainers_team.c b/src/little_trainers_team.c
+index 386391e9f..c45eb9c7d 100644
+--- a/src/little_trainers_team.c
++++ b/src/little_trainers_team.c
+@@ -258,3 +258,130 @@ void LT_DrawBattleTeam(void)
+     CalculatePlayerPartyCount();
+     Free(d);
+ }
++
++// ---------------------------------------------------------------------------------------------------------------
++// The grouped PC (rule randomTeam): when the PC is switched on, its Pokemon are arranged so one of each kind (the
++// highest-level copy in the PC) comes first, in National Pokedex order; the spare copies follow, by Pokedex number
++// and level; eggs come last. Nothing is released: Pokemon only change places. The PC then says how many of a kind
++// the player owns (party and PC).
++
++#define PC_SLOTS (TOTAL_BOXES_COUNT * IN_BOX_COUNT)
++
++enum { PC_GROUP_FRONT, PC_GROUP_SPARE, PC_GROUP_EGG, PC_GROUP_EMPTY };
++
++static EWRAM_DATA u8 sKindCount[NUM_SPECIES] = {0};
++
++struct PcArrangement
++{
++    u32 key[PC_SLOTS];
++    u16 order[PC_SLOTS];            // new slot -> old slot
++    u16 best[NUM_SPECIES];          // the PC slot of each kind's best copy (LOC_NONE: none in the PC)
++    u8 done[PC_SLOTS];
++};
++
++static struct BoxPokemon *PcSlot(u16 slot)
++{
++    return GetBoxedMonPtr(slot / IN_BOX_COUNT, slot % IN_BOX_COUNT);
++}
++
++static void CountKinds(void)
++{
++    u16 i, species;
++
++    for (i = 0; i < NUM_SPECIES; i++)
++        sKindCount[i] = 0;
++    for (i = 0; i < PARTY_SIZE + PC_SLOTS; i++)
++    {
++        if (!IsFighter(i))
++            continue;
++        species = SpeciesAt(i);
++        if (sKindCount[species] < 255)
++            sKindCount[species]++;
++    }
++}
++
++u8 LT_KindCount(u16 species)
++{
++    if (!LT_Rules()->randomTeam || species >= NUM_SPECIES)
++        return 0;
++    return sKindCount[species];
++}
++
++void LT_ArrangePC(void)
++{
++    struct PcArrangement *a;
++    struct BoxPokemon tmp;
++    u16 i, j, k, gap, species, slot;
++    u32 group, level;
++
++    if (!LT_Rules()->randomTeam)
++        return;
++    a = AllocZeroed(sizeof(*a));
++    if (a == NULL)
++        return;
++
++    for (i = 0; i < NUM_SPECIES; i++)
++        a->best[i] = LOC_NONE;
++    for (i = 0; i < PC_SLOTS; i++)
++    {
++        if (!IsFighter(PARTY_SIZE + i))
++            continue;
++        species = GetBoxMonData(PcSlot(i), MON_DATA_SPECIES);
++        if (a->best[species] == LOC_NONE
++         || GetLevelFromBoxMonExp(PcSlot(i)) > GetLevelFromBoxMonExp(PcSlot(a->best[species])))
++            a->best[species] = i;
++    }
++
++    // Sort key: group, Pokedex number, level (highest first), then the old slot so the order is stable.
++    for (i = 0; i < PC_SLOTS; i++)
++    {
++        a->order[i] = i;
++        if (GetBoxMonData(PcSlot(i), MON_DATA_SPECIES) == SPECIES_NONE)
++        {
++            a->key[i] = ((u32)PC_GROUP_EMPTY << 30) | i;
++            continue;
++        }
++        if (!IsFighter(PARTY_SIZE + i))
++        {
++            a->key[i] = ((u32)PC_GROUP_EGG << 30) | i;
++            continue;
++        }
++        species = GetBoxMonData(PcSlot(i), MON_DATA_SPECIES);
++        group = (a->best[species] == i) ? PC_GROUP_FRONT : PC_GROUP_SPARE;
++        level = GetLevelFromBoxMonExp(PcSlot(i));
++        a->key[i] = (group << 30) | ((u32)SpeciesToNationalPokedexNum(species) << 18)
++                  | ((u32)(MAX_LEVEL - level) << 10) | i;
++    }
++    for (gap = PC_SLOTS / 2; gap > 0; gap /= 2)
++    {
++        for (i = gap; i < PC_SLOTS; i++)
++        {
++            slot = a->order[i];
++            for (j = i; j >= gap && a->key[a->order[j - gap]] > a->key[slot]; j -= gap)
++                a->order[j] = a->order[j - gap];
++            a->order[j] = slot;
++        }
++    }
++
++    // Move every Pokemon to its new slot, one cycle of the permutation at a time.
++    for (i = 0; i < PC_SLOTS; i++)
++    {
++        if (a->done[i] || a->order[i] == i)
++            continue;
++        tmp = *PcSlot(i);
++        k = i;
++        while (TRUE)
++        {
++            a->done[k] = TRUE;
++            if (a->order[k] == i)
++            {
++                *PcSlot(k) = tmp;
++                break;
++            }
++            *PcSlot(k) = *PcSlot(a->order[k]);
++            k = a->order[k];
++        }
++    }
++    Free(a);
++    CountKinds();
++}
+diff --git a/src/pokemon_storage_system_menu.c b/src/pokemon_storage_system_menu.c
+index 93678028e..6e6b5c9f1 100644
+--- a/src/pokemon_storage_system_menu.c
++++ b/src/pokemon_storage_system_menu.c
+@@ -1,4 +1,5 @@
+ #include "global.h"
++#include "little_trainers.h"
+ #include "gflib.h"
+ #include "event_data.h"
+ #include "field_fadetransition.h"
+@@ -353,7 +354,10 @@ static void Task_PCMainMenu(u8 taskId)
+ 
+ void ShowPokemonStorageSystemPC(void)
+ {
+-    u8 taskId = CreateTask(Task_PCMainMenu, 80);
++    u8 taskId;
++
++    LT_ArrangePC();
++    taskId = CreateTask(Task_PCMainMenu, 80);
+     gTasks[taskId].tState = STATE_LOAD;
+     gTasks[taskId].tSelectedOption = 0;
+     LockPlayerFieldControls();
+diff --git a/sym_ewram.txt b/sym_ewram.txt
+index fad6799f3..1f60af01f 100644
+--- a/sym_ewram.txt
++++ b/sym_ewram.txt
+@@ -36,6 +36,7 @@
+ 	.include "src/little_trainers.o"
+ 	.include "src/little_trainers_battle_ui.o"
+ 	.include "src/little_trainers_nav.o"
++	.include "src/little_trainers_team.o"
+ 	.include "src/wild_encounter.o"
+ 	.include "src/field_effect.o"
+ 	.include "src/scanline_effect.o"

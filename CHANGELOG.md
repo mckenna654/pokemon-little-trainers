@@ -2,7 +2,7 @@
 
 Versions follow [Semantic Versioning](https://semver.org/); dates are AEST/AEDT.
 
-## [Unreleased] (0.1.0-dev.9)
+## [Unreleased] (0.1.0-dev.10)
 ### Added
 - **Random battle teams (patches 0052-0054):** on Little and Junior, every battle draws its team at random
   from the whole collection, the party and the PC: one of each kind of Pokémon, its highest-level copy.
@@ -14,6 +14,15 @@ Versions follow [Semantic Versioning](https://semver.org/); dates are AEST/AEDT.
   become useful after a few battles.
 - **Fly with the HM (patch 0055):** on Little and Junior, once you own HM02 (and the Thunder Badge) the lead
   Pokémon can Fly even if no Pokémon knows the move, as Cut, Surf and Strength already worked.
+- **Grouped PC (patches 0057-0058):** on Little and Junior, switching on the PC puts one of each kind first
+  (the best copy in the PC, in Pokédex order), then the spare copies, then eggs. The PC's info panel shows how
+  many of that kind you own, party and PC together, for example "Lv20 ×3". Nothing is released or lost:
+  Pokémon only change places. Classic's PC is unchanged.
+- **Bosses face your best six (patches 0059-0063):** on Little and Junior, gym leaders, the rival, the Elite
+  Four and the Champion face your six highest-level kinds instead of a random team (Jake's call: random boss
+  teams left Junior with Charmander stuck at Brock or Misty). The lead is the highest-level kind the boss's
+  types don't hit hard (no Geodude leading against Misty); kinds weak to the boss go last. Every other battle
+  is still random.
 
 _Pre-releases (patch only, never a ROM): `v0.1.0-dev` (2026-11-24) is this list as it stood at commit
 `a749e31`; `v0.1.0-dev.2` (2026-11-25) adds the fixes from Jake's first playtest and the illustrated
@@ -22,7 +31,8 @@ pictures; `v0.1.0-dev.3` (2026-11-25) adds the easier-not-certain rules and the 
 adds the last fixes that don't change difficulty; `v0.1.0-dev.6` (2026-11-26) adds gentler type
 matchups on Little Trainer; `v0.1.0-dev.7` (2026-11-26) gives Junior Trainer the Little Trainer
 menus; `v0.1.0-dev.8` (2026-12-04) makes Junior and Little harder and lets balls break on Junior; `v0.1.0-dev.9` (2026-12-06) adds random
-battle teams, catch-up experience and Fly with the HM._
+battle teams, catch-up experience and Fly with the HM; `v0.1.0-dev.10` (2026-12-07) adds the grouped PC and
+bosses facing your best six._
 ### Changed
 - **Junior Trainer is harder (patches 0049-0051):** 110% damage dealt and 90% taken (was 120% / 80%),
   opponents' critical hits on, experience x1.25 (was x1.5), benched Pokémon x0.63 (was x0.75), catch

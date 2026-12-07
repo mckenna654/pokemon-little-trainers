@@ -37,7 +37,7 @@ and earn badges with very little adult help.
 | Healing | Automatic after every battle | Automatic | Pokémon Centres |
 | Experience | ×2.5 (each benched Pokémon ×0.63) | ×1.25 (each benched Pokémon ×0.63) | Original |
 | Catch-up experience | +20% per level below the average of the six strongest, at most ×4 | The same | None |
-| Battle team | Random from the whole collection (party and PC), one of each kind at its best level; bosses always face the strongest; eggs and mail holders stay | The same | Your party |
+| Battle team | Random from the whole collection (party and PC), one of each kind at its best level; bosses face the six highest-level kinds, led by one that suits the fight; eggs and mail holders stay | The same | Your party |
 | Battle menu | Picture buttons (ATTACK / SPECIAL / CATCH or CHANGE / RUN) | Picture buttons | Original |
 | Attacks | 2 chosen for you, no PP, never miss | 2 chosen for you, PP used, can miss | Original |
 | Losing | No penalty, friendly message | No money loss | Original |
@@ -64,8 +64,13 @@ Sevii Islands trip) set it apart.
 
 **Random teams (Jake, 2026-12-06):** every battle draws the team from the whole collection, so every
 catch gets used; the child still chooses what to do in the battle (attack, catch, change, run). Only the
-highest-level copy of each kind is drawn, bosses always face the strongest Pokémon, and catch-up
+highest-level copy of each kind is drawn, and catch-up
 experience lifts Pokémon that are behind. Pokémon only swap places with the PC: none is ever lost.
+Boss fights are not random (Jake, 2026-12-07): the six highest-level kinds come, led by the strongest one the
+boss's types don't hit hard, so a child is not routinely sent into a gym with weak Pokémon or the wrong one
+in front. The PC is tidied each time it is switched
+on: one of each kind first, with "×N" for how many are owned (the number sits beside the picture and the
+level; nothing is released).
 
 A parent can change the preset at any time in OPTION → MODE. (It is not locked: a child who opens
 the options could change it.) The exact numbers for every preset are in `src/little_trainers.c`.

@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: mckenna654 <mckenna654@gmail.com>
+Date: Mon, 7 Dec 2026 16:01:42 +1100
+Subject: feat: the PC says how many of a kind you own
+
+
+diff --git a/src/pokemon_storage_system_data.c b/src/pokemon_storage_system_data.c
+index fe482967e..69f68aa24 100644
+--- a/src/pokemon_storage_system_data.c
++++ b/src/pokemon_storage_system_data.c
+@@ -1149,6 +1149,13 @@ static void SetDisplayMonData(void *pokemon, u8 mode)
+         *(txtPtr++) = CHAR_LV_2;
+ 
+         txtPtr = ConvertIntToDecimalStringN(txtPtr, gStorage->displayMonLevel, STR_CONV_MODE_LEFT_ALIGN, 3);
++        // Little Trainers: how many of this kind the player owns, when more than one (" x3").
++        if (LT_KindCount(gStorage->displayMonSpecies) >= 2)
++        {
++            *(txtPtr++) = CHAR_SPACE;
++            *(txtPtr++) = CHAR_MULT_SIGN;
++            txtPtr = ConvertIntToDecimalStringN(txtPtr, LT_KindCount(gStorage->displayMonSpecies), STR_CONV_MODE_LEFT_ALIGN, 3);
++        }
+         txtPtr[0] = CHAR_SPACE;
+         txtPtr[1] = EOS;
+ 

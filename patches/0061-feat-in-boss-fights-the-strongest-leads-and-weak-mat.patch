@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: mckenna654 <mckenna654@gmail.com>
+Date: Mon, 7 Dec 2026 16:17:27 +1100
+Subject: feat: in boss fights the strongest leads and weak match-ups come last
+
+
+diff --git a/src/little_trainers_team.c b/src/little_trainers_team.c
+index 065a0b8fb..1072ece25 100644
+--- a/src/little_trainers_team.c
++++ b/src/little_trainers_team.c
+@@ -306,8 +306,9 @@ void LT_DrawBattleTeam(void)
+             d->picked[count++] = best;
+     }
+ 
+-    // Random order, so the lead is a surprise too.
+-    for (i = count; i > 1; i--)
++    // Random order, so the lead is a surprise too. Not for bosses: the strongest leads, kinds the boss's types
++    // hit hard come last (already the order they were drawn in).
++    for (i = IsBossBattle() ? 0 : count; i > 1; i--)
+     {
+         j = Random() % i;
+         tmp = d->picked[i - 1];

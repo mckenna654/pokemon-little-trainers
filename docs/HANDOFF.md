@@ -1,5 +1,9 @@
 # Handoff
 
+2026-12-07: grouped PC with counts and bosses facing your best six (patches 0057–0063). Version 0.1.0-dev.10 (PR to follow).
+Junior with Charmander still stalls early under random play; next is aiming catch-up at the next gym leader's
+level. See the latest entry in `docs/PROGRESS.md`.
+
 2026-12-06: random battle teams from the whole collection, catch-up experience and Fly with the HM on Little and
 Junior (patches 0052–0056, PR #14). Version 0.1.0-dev.9. Part two, the grouped PC, is next. See the latest entry in `docs/PROGRESS.md`.
 

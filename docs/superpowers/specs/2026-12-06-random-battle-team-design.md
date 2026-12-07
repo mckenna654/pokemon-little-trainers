@@ -57,9 +57,13 @@ along is taken over by the game.
   already in the party, then the first found).
 - Draw up to six species uniformly at random; if fewer than six species are owned, all of them come. Team order
   (and so the lead) is random.
-- **Boss fights** (gym leaders, rival, Elite Four, Champion): the collection's strongest Pokémon always comes;
-  the other places are drawn at random as above (Jake, 2026-12-06). Ordinary trainer and wild battles stay
-  fully random.
+- **Boss fights** (gym leaders, rival, Elite Four, Champion): ~~the collection's strongest Pokémon always comes;
+  the other places are drawn at random as above (Jake, 2026-12-06)~~. **Changed 2026-12-07:** bosses face the
+  six highest-level kinds (Jake: "Bosses get your best six"), because random-choices play on Junior with
+  Charmander stalled at Brock or Misty in three runs of four with random boss teams, even with teammates
+  chosen to suit the fight. A level tie goes to a kind the boss's types don't hit hard; the lead is the
+  highest-level kind that suits the fight, and kinds weak to the boss go last. Ordinary trainer and wild
+  battles stay fully random.
 - Eggs in the party stay there (so they can still hatch) and the team fills the remaining slots.
 - **The drawn team becomes the party** and stays as the party after the battle: chosen Pokémon swap places with
   the party members they replace, one for one, so the PC never overflows and nothing is lost. This keeps the

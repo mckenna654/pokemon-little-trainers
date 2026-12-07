@@ -1,6 +1,19 @@
 # Progress and handoff
 
-_Last updated: 2026-12-06 (session 13: random battle teams, catch-up experience, Fly with the HM, patches 0052–0056)_
+_Last updated: 2026-12-07 (session 14: grouped PC, bosses face your best six, patches 0057–0063)_
+
+## Session 14 — grouped PC and boss teams (patches 0057–0063)
+
+Jake: "finish the whole request" (part two plus the Misty finding), then "Bosses get your best six".
+Plan: `docs/superpowers/plans/2026-12-07-random-battle-team-part2.md`.
+- **Done (Little and Junior):** switching on the PC tidies it (one of each kind first, spares, eggs; nothing
+  released) and the info panel shows "×N" owned; bosses face the six highest-level kinds, led by one their types
+  don't hit hard, weak kinds last. Classic unchanged.
+- **Results:** `docs/TESTING.md` (2026-12-07). Suite green; screens looked at.
+- **Not fixed:** Junior with Charmander still stalls at Brock or Misty under random-choices play. Cause found:
+  levels too low (experience spread over every catch; catch-up aims only at the average of the six strongest).
+- **Next:** aim catch-up at the next gym leader's level (agent's call in the design), then re-run the Junior
+  Charmander runs; decisions D-01 to D-07, S-02 and QA-09.
 
 ## Session 13 — random battle teams (patches 0052–0056)
 

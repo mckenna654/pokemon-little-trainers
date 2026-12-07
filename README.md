@@ -66,7 +66,8 @@ How the numbers compare (100% is the original game):
 | Experience: Pokémon that battled | 250% | 125% | 100% |
 | Experience: each benched Pokémon | 63% | 63% | Exp. Share only |
 | Catch-up experience for Pokémon behind your strongest | Up to 4× | Up to 4× | No |
-| Battle team | Drawn at random from every Pokémon you own, one of each kind | Drawn at random | Your party |
+| Battle team | Drawn at random from every Pokémon you own, one of each kind; bosses get your best six | The same | Your party |
+| PC | One of each kind first, with how many you own | The same | Original |
 | Most Pokémon: ordinary trainers | 2 | 4 | Original |
 | Most Pokémon: gym leaders | 2, rising to 4 | 3, rising to 5 | Original |
 | Most Pokémon: rival, Elite Four, Champion | 3 | 5 | Original |
@@ -105,7 +106,10 @@ Little Trainer mode includes:
 - **Simplified obstacles:** selected gym and story puzzles are opened or bypassed.
 - **Surprise teams:** (Junior too) every battle brings a random team from all the Pokémon you have
   caught, one of each kind at its best level, so every catch gets a turn. Gym leaders and other big
-  battles always face your strongest Pokémon, and Pokémon that are behind catch up quickly.
+  battles get your six strongest, led by one that suits the fight, and Pokémon that are behind catch up
+  quickly.
+- **A tidy PC:** (Junior too) the PC shows one of each kind first, with how many you own ("×3").
+  Nothing is ever released.
 
 Junior Trainer uses the same menus, pictures and battle buttons as Little Trainer. Its numbers are
 harder, Poké Balls can break, and the original puzzles and the Sevii Islands trip return.
