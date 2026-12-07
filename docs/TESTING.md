@@ -31,6 +31,16 @@ a reviewer to inspect one by one. The procedure is the `playtest` skill
 - Speed: roughly 2,000 game frames per second (about 30× real time) on an M-series Mac.
 
 ## Results log
+### 2026-12-07 — Catch-up aims at the next gym leader (patch 0064)
+- **New, emulator (automated):** catch-up aims at Brock's Onix (14) with no badges and at Misty's Starmie (21)
+  after the first badge; both **failed first**. Older catch-up tests now set the starter above Brock's level
+  where they check the six-strongest average; the experience tests in `emu_modes` and `emu_milestone1` use the
+  higher of the two targets.
+- **Random choices** (`qa_journey.py --play random`): Junior/Charmander 4, 0 and 4 badges (75/0, 7/8, 76/2;
+  before this change 1, 0, 1); Junior/Squirtle 4 badges (77/0); the 4-badge runs stopped at the Rocket Hideout
+  spinning-floor maze. Little/Charmander 8 badges, 138 won / 2 lost, stopped at Agatha.
+- Suite and clean build: see the release run below in `PROGRESS.md`.
+
 ### 2026-12-07 — Grouped PC, bosses face your best six (patches 0057–0063)
 ROM SHA-1 `f2d91e34fe2147bac6845a5d4c873d99db8a9cff`. Headless mGBA only.
 - `scripts/test.sh`: hygiene OK, 55 unit tests and 147 emulator tests pass, 1 skipped.

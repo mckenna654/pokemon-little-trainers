@@ -1,0 +1,93 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: mckenna654 <mckenna654@gmail.com>
+Date: Mon, 7 Dec 2026 19:21:56 +1100
+Subject: feat: catch-up experience aims at the next gym leader's level
+
+
+diff --git a/src/little_trainers.c b/src/little_trainers.c
+index 94af143b9..206faafa7 100644
+--- a/src/little_trainers.c
++++ b/src/little_trainers.c
+@@ -23,6 +23,7 @@
+ #include "constants/trainers.h"
+ #include "constants/items.h"
+ #include "constants/moves.h"
++#include "constants/opponents.h"
+ 
+ // Pokemon: Little Trainers - rule tables and helpers. See include/little_trainers.h.
+ 
+@@ -243,6 +244,58 @@ static u8 ComputeCatchUpTarget(void)
+     return sum / count;
+ }
+ 
++// The gym leader behind each badge, in badge order (Boulder ... Earth).
++static const u16 sBadgeLeaders[NUM_BADGES] = {
++    TRAINER_LEADER_BROCK, TRAINER_LEADER_MISTY, TRAINER_LEADER_LT_SURGE, TRAINER_LEADER_ERIKA,
++    TRAINER_LEADER_KOGA, TRAINER_LEADER_SABRINA, TRAINER_LEADER_BLAINE, TRAINER_LEADER_GIOVANNI,
++};
++
++// The highest level among the Pokemon a trainer sends out (a shortened team keeps the last ones).
++static u8 TrainerTopLevel(u16 trainerNum)
++{
++    const struct Trainer *trainer = &gTrainers[trainerNum];
++    u8 i, level, top = 0, cap = LT_TrainerPartyCap(trainerNum);
++
++    for (i = (cap < trainer->partySize) ? trainer->partySize - cap : 0; i < trainer->partySize; i++)
++    {
++        switch (trainer->partyFlags & (F_TRAINER_PARTY_CUSTOM_MOVESET | F_TRAINER_PARTY_HELD_ITEM))
++        {
++        case 0:
++            level = trainer->party.NoItemDefaultMoves[i].lvl;
++            break;
++        case F_TRAINER_PARTY_CUSTOM_MOVESET:
++            level = trainer->party.NoItemCustomMoves[i].lvl;
++            break;
++        case F_TRAINER_PARTY_HELD_ITEM:
++            level = trainer->party.ItemDefaultMoves[i].lvl;
++            break;
++        default:
++            level = trainer->party.ItemCustomMoves[i].lvl;
++            break;
++        }
++        if (level > top)
++            top = level;
++    }
++    return top;
++}
++
++// The level to catch up to for the next challenge: the lowest of the unbeaten gym leaders' strongest Pokemon,
++// or the Elite Four's first member once every badge is won.
++static u8 NextLeaderLevel(void)
++{
++    u8 i, level, lowest = 0;
++
++    for (i = 0; i < NUM_BADGES; i++)
++    {
++        if (FlagGet(FLAG_BADGE01_GET + i))
++            continue;
++        level = TrainerTopLevel(sBadgeLeaders[i]);
++        if (lowest == 0 || level < lowest)
++            lowest = level;
++    }
++    return (lowest != 0) ? lowest : TrainerTopLevel(TRAINER_ELITE_FOUR_LORELEI);
++}
++
+ u8 LT_CatchUpTargetLevel(void)
+ {
+     return sCatchUpTarget;
+@@ -282,7 +335,14 @@ void LT_OnBattleStart(void)
+      && !CheckBagHasItem(ITEM_POKE_BALL, 1))
+         AddBagItem(ITEM_POKE_BALL, 1);
+ 
+-    sCatchUpTarget = (LT_Rules()->catchUpExpPercent != 0) ? ComputeCatchUpTarget() : 0;
++    // Catch up to the six strongest's average, or to the next gym leader when the whole team is behind.
++    sCatchUpTarget = 0;
++    if (LT_Rules()->catchUpExpPercent != 0)
++    {
++        sCatchUpTarget = ComputeCatchUpTarget();
++        if (NextLeaderLevel() > sCatchUpTarget)
++            sCatchUpTarget = NextLeaderLevel();
++    }
+     LT_BattleMenu_Reset();
+ }
+ 

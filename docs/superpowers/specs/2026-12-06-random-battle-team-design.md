@@ -76,6 +76,9 @@ along is taken over by the game.
   must not set the target for everything). Builder's starting point: `1 + gap / 5`, capped at ×4, and never
   raising a Pokémon past the target with the boost.
   Target: a Pokémon ten levels behind catches up in roughly three to five ordinary battles. Tune with tests.
+  **Changed 2026-12-07 (agent's call, Jake: "just finish it now"):** the target is the higher of that average
+  and the strongest level among the Pokémon the next unbeaten gym leader sends (Lorelei's after eight badges).
+  With the average alone, random-choices teams on Junior reached Brock at levels 4–13 and stalled.
 - New `LtRules` fields so it can be tuned per preset, for example `randomTeam` (bool) and `catchUpExpPercent`
   (per-level boost; 0 = off).
 

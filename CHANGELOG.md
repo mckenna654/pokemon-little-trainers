@@ -2,8 +2,12 @@
 
 Versions follow [Semantic Versioning](https://semver.org/); dates are AEST/AEDT.
 
-## [Unreleased] (0.1.0-dev.10)
+## [Unreleased] (0.1.0-dev.11)
 ### Added
+- **Catch-up aims at the next gym leader (patch 0064):** on Little and Junior, catch-up experience now lifts
+  Pokémon towards the higher of two levels: the average of your six strongest, or the strongest Pokémon of the
+  next gym leader you haven't beaten (Brock's Onix, 14; then Misty's Starmie, 21; after eight badges, Lorelei's).
+  Random teams had spread experience so thinly that Junior teams reached Brock at levels 4–13.
 - **Random battle teams (patches 0052-0054):** on Little and Junior, every battle draws its team at random
   from the whole collection, the party and the PC: one of each kind of Pokémon, its highest-level copy.
   Gym leaders, the rival, the Elite Four and the Champion always face your strongest Pokémon. The drawn team
@@ -32,7 +36,7 @@ adds the last fixes that don't change difficulty; `v0.1.0-dev.6` (2026-11-26) ad
 matchups on Little Trainer; `v0.1.0-dev.7` (2026-11-26) gives Junior Trainer the Little Trainer
 menus; `v0.1.0-dev.8` (2026-12-04) makes Junior and Little harder and lets balls break on Junior; `v0.1.0-dev.9` (2026-12-06) adds random
 battle teams, catch-up experience and Fly with the HM; `v0.1.0-dev.10` (2026-12-07) adds the grouped PC and
-bosses facing your best six._
+bosses facing your best six; `v0.1.0-dev.11` (2026-12-07) aims catch-up experience at the next gym leader._
 ### Changed
 - **Junior Trainer is harder (patches 0049-0051):** 110% damage dealt and 90% taken (was 120% / 80%),
   opponents' critical hits on, experience x1.25 (was x1.5), benched Pokémon x0.63 (was x0.75), catch

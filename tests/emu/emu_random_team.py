@@ -26,6 +26,7 @@ CANCEL1, SWITCH = 2, 1                                   # CURSOR_OPTION_CANCEL1
 PIDGEY_EXP_YIELD = 55
 RULES = {LITTLE: (250, 25), JUNIOR: (125, 50), CLASSIC: (100, 0)}     # expPercent, benchExpPercent
 CATCH_UP_PER_LEVEL, CATCH_UP_MAX = {LITTLE: 20, JUNIOR: 20, CLASSIC: 0}, 400
+MEDIUM_SLOW = lambda n: 6 * n ** 3 // 5 - 15 * n ** 2 + 100 * n - 140      # Charmander's experience curve
 
 
 class CatchUpExperience(BattleTestCase):
@@ -62,14 +63,19 @@ class CatchUpExperience(BattleTestCase):
     def test_a_pokemon_behind_gains_extra_experience(self):
         self.collection(*[(SPEAROW, 25)] * 6)                 # six strongest all level 25: target 25
         gain, fought, level = self.battle_gain(LITTLE)
-        self.assertLess(level, 10)
+        self.assertLess(level, 15, "set-up: well behind the target")
         self.assertEqual(gain, self.expected(LITTLE, fought, level, 25))
         self.assertGreater(gain, self.expected(LITTLE, fought, level, level))
 
+    def raise_starter(self, level, exp=None):
+        """Set-up: the starter (Charmander, medium-slow) at a level above Brock's (14)."""
+        self.g.edit_party_mon(0, level=level, exp=MEDIUM_SLOW(level) if exp is None else exp)
+
     def test_no_extra_experience_at_or_above_the_target(self):
-        level = self.g.party()[0].level
-        self.collection(*[(SPEAROW, level)] * 5)
+        self.raise_starter(20)
+        self.collection(*[(SPEAROW, 20)] * 5)
         gain, fought, level = self.battle_gain(LITTLE)
+        self.assertEqual(level, 20)
         self.assertEqual(gain, self.expected(LITTLE, fought, level, level))
 
     def test_one_high_level_pokemon_does_not_set_the_target(self):
@@ -79,16 +85,26 @@ class CatchUpExperience(BattleTestCase):
         self.assertEqual(gain, self.expected(LITTLE, fought, level, target))
 
     def test_the_boost_never_carries_a_pokemon_past_the_target(self):
-        g = self.g
-        level = g.party()[0].level
+        level = 20
         self.collection(*[(SPEAROW, level + 1)] * 6)          # target one level up: boost 120%
-        growth_medium_slow = lambda n: 6 * n ** 3 // 5 - 15 * n ** 2 + 100 * n - 140   # Charmander's curve
-        ceiling = growth_medium_slow(level + 1)
-        g.edit_party_mon(0, exp=ceiling - 2)                   # set-up: two points short of the target level
+        ceiling = MEDIUM_SLOW(level + 1)
+        self.raise_starter(level, exp=ceiling - 2)             # set-up: two points short of the target level
         gain, fought, level = self.battle_gain(LITTLE)
         unboosted = self.expected(LITTLE, fought, level, level)
         self.assertGreater(unboosted, 2, "set-up: the award alone reaches the target")
         self.assertEqual(gain, unboosted, "the boost stops at the target; the award itself is never cut")
+
+    def test_catch_up_aims_at_the_next_gym_leader(self):
+        """2026-12-07: with experience spread over every catch, random-choices teams reached Brock at levels 4-13.
+        Pokemon behind the next gym leader's strongest (Brock's Onix, 14) catch up even when all are behind."""
+        gain, fought, level = self.battle_gain(JUNIOR)
+        self.assertLess(level, 14)
+        self.assertEqual(gain, self.expected(JUNIOR, fought, level, 14))
+
+    def test_each_badge_moves_the_target_on(self):
+        self.g.give_badges(1)                                  # Brock beaten: Misty's Starmie, 21
+        gain, fought, level = self.battle_gain(JUNIOR)
+        self.assertEqual(gain, self.expected(JUNIOR, fought, level, 21))
 
     def test_junior_catches_up_too(self):
         self.collection(*[(SPEAROW, 25)] * 6)
