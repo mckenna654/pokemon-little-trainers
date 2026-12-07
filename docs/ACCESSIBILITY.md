@@ -36,7 +36,7 @@ and earn badges with very little adult help.
 | Ordinary trainers bring | At most 2 | At most 4 | Original teams |
 | Healing | Automatic after every battle | Automatic | Pokémon Centres |
 | Experience | ×2.5 (each benched Pokémon ×0.63) | ×1.25 (each benched Pokémon ×0.63) | Original |
-| Catch-up experience | +20% per level below the average of the six strongest, at most ×4 | The same | None |
+| Catch-up experience | +20% per level below the average of the six strongest or the next gym leader's strongest, whichever is higher; at most ×4 | The same | None |
 | Battle team | Random from the whole collection (party and PC), one of each kind at its best level; bosses face the six highest-level kinds, led by one that suits the fight; eggs and mail holders stay | The same | Your party |
 | Battle menu | Picture buttons (ATTACK / SPECIAL / CATCH or CHANGE / RUN) | Picture buttons | Original |
 | Attacks | 2 chosen for you, no PP, never miss | 2 chosen for you, PP used, can miss | Original |

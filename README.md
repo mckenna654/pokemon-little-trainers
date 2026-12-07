@@ -65,7 +65,7 @@ How the numbers compare (100% is the original game):
 | Poké Balls | Never run out | A ball that misses breaks one time in four | Used up when thrown |
 | Experience: Pokémon that battled | 250% | 125% | 100% |
 | Experience: each benched Pokémon | 63% | 63% | Exp. Share only |
-| Catch-up experience for Pokémon behind your strongest | Up to 4× | Up to 4× | No |
+| Catch-up experience for Pokémon behind your strongest or the next gym leader | Up to 4× | Up to 4× | No |
 | Battle team | Drawn at random from every Pokémon you own, one of each kind; bosses get your best six | The same | Your party |
 | PC | One of each kind first, with how many you own | The same | Original |
 | Most Pokémon: ordinary trainers | 2 | 4 | Original |

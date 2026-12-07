@@ -7,11 +7,13 @@ steps; the items below are its confirmed bugs and main points._
   looked at the old lead for a few things: Repel and Cleanse Tag compare with the previous team's lead,
   the lead's ability (for example Static) acts on the encounter, and the battle's opening pattern is
   chosen from the previous team's levels. None of these changes the battle itself.
-- **Junior with Charmander stalls at Brock or Misty with random teams:** random-choices test players got 1, 0
-  and 1 badges in three runs (2026-12-07), even with bosses facing the best six. The cause is levels, not who is
-  picked: experience is spread over every catch, and catch-up only aims at the average of your six strongest,
-  so the team reaches Brock at levels 4–13 (his are 12–14). Squirtle got 4 badges. Before random teams the same
-  test got 8 badges with Charmander. Next step: aim catch-up at the next gym leader's level.
+- **Junior with Charmander can still stall at Brock with a poor early collection:** with catch-up aimed at the
+  next gym leader (patch 0064), random-choices runs got 4, 0 and 4 badges (before: 1, 0, 1). The stuck run
+  caught only Rattata, Metapod and Kakuna, reached Brock after 12 battles, and was levelling up by about a level
+  per try when the test gave up after an hour. The 4-badge runs stopped at the Rocket Hideout spinning-floor
+  maze, a puzzle Junior keeps and the random tester cannot solve.
+- **Junior loses less than tuned on 2026-12-04:** the random-choices runs above lost 0–2 battles in the first
+  four gyms. Catch-up keeps every Pokémon near the next gym leader's level, so ordinary trainers are easier.
 - **The PC is tidied only when it is switched on:** Pokémon moved around during a visit stay where they were put
   until the next visit. The count is read when the PC is switched on (it cannot change during a visit, as
   nothing can be released). With ten or more copies of a level-100 kind, the count's last digit is cut off.

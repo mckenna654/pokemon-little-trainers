@@ -165,8 +165,9 @@ class Milestone1(BattleTestCase):
 
         yield_ = {16: 55, 19: 57}[enemy["species"]]  # Pidgey, Rattata base experience
         base = yield_ * enemy["level"] // 7
-        # catch-up experience (emu_random_team.py): +20% per level below the average of the strongest six
-        target = sum(levels) // len(levels)
+        # catch-up experience (emu_random_team.py): +20% per level below the average of the strongest six or the
+        # next gym leader's strongest (no badges yet: Brock's Onix, 14), whichever is higher
+        target = max(sum(levels) // len(levels), 14)
         catch_up = [min(100 + max(0, target - lv) * 20, 400) for lv in levels]
         self.assertEqual(lead_after - lead_before, base * 250 // 100 * catch_up[0] // 100, "battler gets x2.5")
         self.assertEqual(bench_after - bench_before, max(1, base * 25 // 100) * 250 // 100 * catch_up[1] // 100,

@@ -74,8 +74,9 @@ class JuniorExperience(BattleTestCase):
         after = {m.personality: m.exp for m in g.party()}
         lead, bench = [after[p] - before[p] for p in order]
         base = {16: 55, 19: 57}[enemy["species"]] * enemy["level"] // 7
-        # catch-up experience (emu_random_team.py): +20% per level below the average of the strongest six
-        target = sum(levels) // len(levels)
+        # catch-up experience (emu_random_team.py): +20% per level below the average of the strongest six or the
+        # next gym leader's strongest (no badges yet: Brock's Onix, 14), whichever is higher
+        target = max(sum(levels) // len(levels), 14)
         catch_up = [min(100 + max(0, target - lv) * 20, 400) for lv in levels]
         self.assertEqual(lead, base * 125 // 100 * catch_up[0] // 100)
         self.assertEqual(bench, max(1, base * 50 // 100) * 125 // 100 * catch_up[1] // 100)
